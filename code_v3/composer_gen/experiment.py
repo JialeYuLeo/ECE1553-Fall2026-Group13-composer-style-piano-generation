@@ -1,18 +1,4 @@
-"""The full ECE1553 experiment (v2) as resumable steps. Every step writes to `out_dir`
-and is skipped on re-run once finished, so a Colab disconnect costs at most the step
-that was running.
-
-    ctx    = prepare(cfg)
-    judge  = train_judge(ctx)      # J: small encoder whose style summary steers model C
-    scorer = train_scorer(ctx)     # S: separate, larger classifier used for ALL scoring
-    banks  = build_banks(ctx, judge, scorer)
-    for name in "ABCD": train_generator(ctx, name, banks)
-    results = evaluate(ctx, scorer, banks)
-
-v2 changes: explicit composer choice, independent scorer (clip- and piece-level accuracy),
-bootstrap confidence intervals and paired model differences, relative held-out margin,
-two-choice listening test.
-"""
+"""Shared MAESTRO preparation, style classifiers, reference banks and evaluation for v3."""
 from __future__ import annotations
 
 import json
@@ -30,14 +16,16 @@ from .models import Judge, StyleLSTM, StyleTransformer, build_model, count_param
 from .sample import generate
 from .train import TrainConfig, autocast, pick_device, train
 
-GEN_MODES = {"A": "label", "B": "label", "C": "encoder", "D": "prompt"}
+GEN_MODES = {"A": "label", "B": "label", "C": "encoder", "D": "prompt",
+             "B0": "label"}
+DEFAULT_PAIRS = [("B", "A"), ("B", "C"), ("B", "D"), ("C", "D"), ("C", "A"), ("D", "A")]
 SCORER_SIZE = dict(d_model=256, n_layers=6, n_heads=8)      # ~4.8M params
 
 
 @dataclass
 class RunConfig:
     data_root: str = "data"
-    out_dir: str = "runs/v2"
+    out_dir: str = "runs/v3"
     seed: int = 0
     # data
     named: list | None = None          # explicit composers; None = top n_named by pieces
@@ -52,7 +40,6 @@ class RunConfig:
     num_workers: int | None = None     # None = one per CPU core, up to 8 (2 on free Colab)
     lr: float = 3e-4
     warmup_steps: int = 500
-    gen_steps: int = 6000
     judge_steps: int = 6000
     scorer_steps: int = 10000
     eval_every: int = 500
@@ -103,7 +90,10 @@ def _seed(s):
 
 
 def _save_json(obj, path):
-    Path(path).write_text(json.dumps(obj, indent=2, default=str))
+    path = Path(path)
+    pending = path.with_suffix(".json.tmp")
+    pending.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
+    pending.replace(path)
 
 
 # =========================================================================== 1. data
@@ -203,7 +193,7 @@ def _train_classifier(ctx: Ctx, tag: str, size: dict, steps: int) -> Judge:
     cfg, out = ctx.cfg, ctx.out
     path = out / f"{tag}.pt"
     nc = len(ctx.plan.named)
-    if not (out / f"{tag}_history.json").exists():   # written only when training finishes
+    if not (path.is_file() and (out / f"{tag}_history.json").is_file()):
         _seed(cfg.seed + (0 if tag == "J" else 11))
         m = build_model("J", ctx.vocab.size, pad_id=ctx.vocab.pad, n_classes=nc,
                         context=cfg.judge_len, **{**size, **cfg.overrides.get(tag, {})})
@@ -213,7 +203,7 @@ def _train_classifier(ctx: Ctx, tag: str, size: dict, steps: int) -> Judge:
         va = D.JudgeClips(ctx.split("validation", ctx.named_ids), ctx.vocab, nc,
                           cfg.batch_size * cfg.eval_batches, cfg.judge_len, fixed=True, seed=1)
         res = train(m, _loader(tr, cfg, True), _loader(va, cfg), _tcfg(cfg, steps, path),
-                    ctx.device)
+                    ctx.device, resume_path=str(out / f"{tag}_state.pt"))
         res["params"] = count_params(m)
         _save_json(res, out / f"{tag}_history.json")
     m = load_model(path, ctx.device)
@@ -316,36 +306,7 @@ def build_banks(ctx: Ctx, judge: Judge, scorer: Judge) -> Banks:
     return Banks(train_bank, ref, ev, named, held_c, held_real)
 
 
-# =========================================================================== 4. generators
-def train_generator(ctx: Ctx, name: str, banks: Banks):
-    cfg, out = ctx.cfg, ctx.out
-    path = out / f"{name}.pt"
-    if (out / f"{name}_history.json").exists():  # written only when training finishes
-        print(f"{name}: already trained, skipping")
-        return load_model(path, ctx.device)
-    if path.exists():
-        print(f"{name}: unfinished run found, restarting this model from scratch")
-    _seed(cfg.seed)
-    mode = GEN_MODES[name]
-    over = {"pad_id": ctx.vocab.pad, "n_styles": ctx.plan.n_styles, **cfg.overrides.get(name, {})}
-    if name != "A":
-        over["context"] = cfg.chunk_len
-    m = build_model(name, ctx.vocab.size, **over)
-    print(f"{name} ({mode}): {count_params(m):,} params")
-    kw = dict(vocab=ctx.vocab, mode=mode, chunk_len=cfg.chunk_len, bank=banks.train,
-              ref_len=cfg.ref_len)
-    tr = D.GeneratorChunks(ctx.split("train"), n_items=cfg.batch_size * cfg.eval_every,
-                           augment=True, **kw)
-    va = D.GeneratorChunks(ctx.split("validation"), n_items=cfg.batch_size * cfg.eval_batches,
-                           fixed=True, seed=1, **kw)
-    res = train(m, _loader(tr, cfg, True), _loader(va, cfg), _tcfg(cfg, cfg.gen_steps, path),
-                ctx.device)
-    res["params"] = count_params(m)
-    _save_json(res, out / f"{name}_history.json")
-    return load_model(path, ctx.device)
-
-
-# =========================================================================== 5. evaluation
+# =========================================================================== 4. evaluation
 def music_stats(ids: np.ndarray, vocab: D.Vocab) -> dict:
     pitches = [vocab.pitch_of[i] for i in ids.tolist() if i in vocab.pitch_of]
     bars = int((ids == vocab.bar).sum())
@@ -424,8 +385,11 @@ def _prompts(ctx: Ctx):
 
 
 @torch.no_grad()
-def _generate(ctx: Ctx, model, name, prompts, requests, guidance, banks: Banks, seed=0):
-    """prompts: list of arrays; requests: style ids or 'held'. Returns (N, gen_len)."""
+def _generate(ctx: Ctx, model, name, prompts, requests, guidance, banks: Banks, seed=0,
+              clip_guidance: float = 0.0, ref_guidance: bool = False):
+    """prompts: list of arrays; requests: style ids or 'held'. Returns (N, gen_len).
+    v3: D supports guidance (its "no style" branch masks the reference) and every model
+    supports clip-free guidance (see sample.generate)."""
     cfg = ctx.cfg
     g = torch.Generator().manual_seed(1000 + seed)
     outs = []
@@ -433,7 +397,7 @@ def _generate(ctx: Ctx, model, name, prompts, requests, guidance, banks: Banks, 
     for i in range(0, len(prompts), cfg.gen_batch):
         P = torch.as_tensor(np.stack(prompts[i:i + cfg.gen_batch]), device=ctx.device)
         R = requests[i:i + cfg.gen_batch]
-        kw = {}
+        kw = {"clip_guidance": clip_guidance}
         if mode == "label":
             kw["style_id"] = torch.tensor([ctx.plan.n_styles - 1 if r == "held" else int(r)
                                            for r in R], device=ctx.device)
@@ -447,6 +411,9 @@ def _generate(ctx: Ctx, model, name, prompts, requests, guidance, banks: Banks, 
                     for r in R]
             ref = torch.as_tensor(np.stack(refs), device=ctx.device)
             bos = torch.full((len(R), 1), ctx.vocab.bos, device=ctx.device)
+            if ref_guidance and guidance != 1.0:
+                kw["uncond_prompt"] = torch.cat([torch.full_like(ref, ctx.vocab.mask), bos, P], 1)
+            kw["free_prompt"] = torch.cat([ref, bos], 1)
             P = torch.cat([ref, bos, P], 1)
         torch.manual_seed(2000 + seed + i)
         outs.append(generate(model, P, cfg.gen_len, temperature=cfg.temperature, top_p=cfg.top_p,
@@ -473,7 +440,14 @@ def _cached_gen(ctx, path, fn):
     return g
 
 
-def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D")) -> dict:
+def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D"), *,
+             pairs=None, curve_models=("A", "B", "C"), clip_free=None,
+             title: str = "Results (v3)", extra_sections=(), ref_guidance=False) -> dict:
+    """Evaluation options:
+    pairs         list of (a, b) for paired style-accuracy differences
+    curve_models  models in the style-strength (guidance) curve
+    clip_free     {"models": (...), "guidance": (...), "values": (...)}: clip-free guidance sweep
+    extra_sections [(heading, DataFrame or text)] appended to results.md"""
     cfg, out, names = ctx.cfg, ctx.out, ctx.short
     res_dir, gen_dir = out / "results", out / "generations"
     res_dir.mkdir(exist_ok=True)
@@ -496,7 +470,8 @@ def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D"))
                 continue
             d = per[m][0] / per[m][1] - per["B"][0] / per["B"][1]   # per-chunk NLL difference
             diffs.append({"comparison": f"{m} - B", "nll_diff": _fmt(bt.ci(d))})
-        pd.DataFrame(diffs).to_csv(res_dir / "test_loss_paired.csv", index=False)
+        pd.DataFrame(diffs, columns=["comparison", "nll_diff"]).to_csv(
+            res_dir / "test_loss_paired.csv", index=False)
     print(loss_df.to_string(index=False))
 
     # --- full grid: every prompt composer x every requested composer --------------
@@ -536,7 +511,7 @@ def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D"))
     clip_df.to_csv(res_dir / "clip_vs_style.csv", index=False)
 
     pair_rows = []
-    for a, b in [("B", "A"), ("B", "C"), ("B", "D"), ("C", "D"), ("C", "A"), ("D", "A")]:
+    for a, b in (DEFAULT_PAIRS if pairs is None else pairs):
         if a in hit_by and b in hit_by:
             d = hit_by[a].astype(float) - hit_by[b].astype(float)
             lo_hi = boot.ci(d, mism)
@@ -578,14 +553,15 @@ def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D"))
     curve_rows = []
     mi = np.flatnonzero(mism)
     cboot = Boot(grid_g[mi], cfg.n_boot)
-    for m in [x for x in ("A", "B", "C") if x in models]:
+    for m in [x for x in curve_models if x in models]:
         for w in cfg.guidance_grid:
             if w == 1.0:
                 gens = gens_by[m][mi]
             else:
                 gens = _cached_gen(ctx, gen_dir / f"{m}_guidance_{w}.npy",
                                    lambda: _generate(ctx, loaded[m], m, [grid_p[i] for i in mi],
-                                                     list(grid_r[mi]), w, banks, seed=int(w * 10)))
+                                                     list(grid_r[mi]), w, banks, seed=int(w * 10),
+                                                     ref_guidance=ref_guidance))
             pred, _ = _score(ctx, scorer, gens)
             sa, ca = cboot.ci(pred == grid_r[mi]), cboot.ci(pred == grid_c[mi])
             rep = np.array([music_stats(x, ctx.vocab)["repetition"] for x in gens])
@@ -594,6 +570,31 @@ def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D"))
                                "clip_hi": ca[2], "repetition": float(np.nanmean(rep))})
     curve_df = pd.DataFrame(curve_rows)
     curve_df.to_csv(res_dir / "style_strength_curve.csv", index=False)
+
+    # --- v3: clip-free guidance sweep (mismatched requests) ------------------------------
+    free_rows = []
+    if clip_free:
+        for m in [x for x in clip_free["models"] if x in models]:
+            for w in clip_free["guidance"]:
+                for a in (0.0, *clip_free["values"]):
+                    if a == 0.0 and w == 1.0:
+                        gens = gens_by[m][mi]
+                    else:
+                        tag = f"{m}_guidance_{w}" + (f"_free_{a}" if a else "")
+                        gens = _cached_gen(ctx, gen_dir / f"{tag}.npy",
+                                           lambda: _generate(ctx, loaded[m], m, [grid_p[i] for i in mi],
+                                                             list(grid_r[mi]), w, banks,
+                                                             seed=int(w * 10), clip_guidance=a,
+                                                             ref_guidance=ref_guidance))
+                    pred, _ = _score(ctx, scorer, gens)
+                    sa, ca = cboot.ci(pred == grid_r[mi]), cboot.ci(pred == grid_c[mi])
+                    rep = np.array([music_stats(x, ctx.vocab)["repetition"] for x in gens])
+                    free_rows.append({"model": m, "guidance": w, "clip_free": a,
+                                      "style_acc": _fmt(sa), "clip_wins": _fmt(ca),
+                                      "repetition": round(float(np.nanmean(rep)), 3)})
+    free_df = pd.DataFrame(free_rows)
+    if len(free_df):
+        free_df.to_csv(res_dir / "clip_free_guidance.csv", index=False)
 
     # --- RQ3: held-out composer -------------------------------------------------------
     # margin = cos(output, held-out centroid) - max over named composers of cos(output, theirs)
@@ -636,7 +637,8 @@ def evaluate(ctx: Ctx, scorer: Judge, banks: Banks, models=("A", "B", "C", "D"))
     results = {"loss": loss_df, "style": style_df, "paired": pair_df, "clip_vs_style": clip_df,
                "confusion": conf, "music_stats": stats_mean, "music_gap": gap_df,
                "curve": curve_df, "held_out": held_df, "best_model": best,
-               "scorer_test": scorer_test}
+               "scorer_test": scorer_test, "clip_free": free_df, "title": title,
+               "extra_sections": list(extra_sections)}
     _plots(ctx, results)
     _report(ctx, results)
     return results
@@ -760,7 +762,7 @@ def _report(ctx, r):
     loss = loss.drop(columns=["nll_lo", "nll_hi"])
     paired_loss = ctx.out / "results" / "test_loss_paired.csv"
     lines = [
-        "# Results (v2)", "",
+        f"# {r['title']}", "",
         f"Named composers: {', '.join(ctx.plan.named)}. Held out: {ctx.plan.held_out}.", "",
         "All intervals are 95% bootstrap CIs over starting clips (or test chunks for loss).", "",
         "## Classifiers on real test music",
@@ -780,8 +782,15 @@ def _report(ctx, r):
         _md(r["paired"]), "",
         "## Clip vs style (prompt from one composer, request another)", _md(r["clip_vs_style"]), "",
         "## Style-strength curve (mismatched requests)",
-        _md(r["curve"][["model", "guidance", "style_acc", "style_lo", "style_hi", "clip_wins",
-                        "repetition"]]), "",
+        _md(r["curve"].reindex(columns=["model", "guidance", "style_acc", "style_lo",
+                                       "style_hi", "clip_wins", "repetition"])), "",
+    ]
+    if len(r.get("clip_free", [])):
+        lines += ["## Clip-free guidance (v3; mismatched requests)",
+                  "`clip_free` = a: logits move toward the prediction made WITHOUT the starting "
+                  "clip, l = l_c + (g-1)(l_c - l_u) + a(l_free - l_c). a = 0 is ordinary guidance.",
+                  _md(r["clip_free"]), ""]
+    lines += [
         "## Music-statistic gap to the requested composer (std units, lower = closer)",
         _md(r["music_gap"]), "",
         f"## RQ3 - held-out composer ({ctx.plan.held_out})",
@@ -793,4 +802,6 @@ def _report(ctx, r):
         "real control per composer. See INSTRUCTIONS.txt; `answer_key.csv` is the key.", "",
         "Figures: `confusion.png`, `style_strength_curve.png`, `training_curves.png`.",
     ]
-    (ctx.out / "results" / "results.md").write_text("\n".join(lines))
+    for head, body in r.get("extra_sections", []):
+        lines += ["", f"## {head}", body if isinstance(body, str) else _md(body)]
+    (ctx.out / "results" / "results.md").write_text("\n".join(lines), encoding="utf-8")

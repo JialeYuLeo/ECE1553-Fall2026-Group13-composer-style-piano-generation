@@ -102,16 +102,42 @@ def evaluate(model, loader, device, max_batches: int) -> dict:
     return out
 
 
-def train(model, train_loader, val_loader, cfg: TrainConfig, device=None) -> dict:
+def train(model, train_loader, val_loader, cfg: TrainConfig, device=None,
+          resume_path: str | None = None) -> dict:
+    """resume_path (v3): if given, the full training state (weights, optimizer, step, best
+    loss, history) is saved there at every evaluation, and training resumes from it after
+    a disconnect instead of restarting. The best checkpoint still goes to cfg.ckpt_path."""
     device = device or pick_device()
     model.to(device).train()
     opt = make_optimizer(model, cfg)
     use_scaler = (device.type == "cuda" and cfg.amp and not torch.cuda.is_bf16_supported())
     scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
-    Path(cfg.ckpt_path).parent.mkdir(parents=True, exist_ok=True)
+    checkpoint = Path(cfg.ckpt_path)
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
 
     best, bad_evals, step, history = float("inf"), 0, 0, []
+    state_path = Path(resume_path) if resume_path else None
+    if state_path is not None and state_path.exists():
+        if not checkpoint.is_file():
+            raise FileNotFoundError(f"Cannot resume {state_path} without {checkpoint}")
+        st = torch.load(state_path, map_location=device, weights_only=False)
+        model.load_state_dict(st["model"])
+        opt.load_state_dict(st["opt"])
+        scaler.load_state_dict(st["scaler"])
+        best, bad_evals, step, history = st["best"], st["bad_evals"], st["step"], st["history"]
+        print(f"resuming from step {step} (best val_loss {best:.4f})")
+
+    def save_state():
+        if state_path is not None:
+            tmp = state_path.with_suffix(".tmp")
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(),
+                        "scaler": scaler.state_dict(), "best": best, "bad_evals": bad_evals,
+                        "step": step, "history": history}, tmp)
+            tmp.replace(state_path)
+
     t0 = time.time()
+    if bad_evals >= cfg.patience:                      # resumed after an early stop
+        return {"best_val_loss": best, "history": history, "steps": step}
     while step < cfg.max_steps:
         for batch in train_loader:
             for g in opt.param_groups:
@@ -135,13 +161,17 @@ def train(model, train_loader, val_loader, cfg: TrainConfig, device=None) -> dic
                 print(f"  eval @ {step}: {metrics}")
                 if metrics["val_loss"] < best:
                     best, bad_evals = metrics["val_loss"], 0
+                    pending = checkpoint.with_suffix(checkpoint.suffix + ".tmp")
                     torch.save({"model": model.state_dict(), "cfg": model.cfg,
-                                "step": step, "metrics": metrics}, cfg.ckpt_path)
+                                "step": step, "metrics": metrics}, pending)
+                    pending.replace(checkpoint)
                 else:
                     bad_evals += 1
                     if bad_evals >= cfg.patience:
                         print(f"early stop at step {step} (best val_loss {best:.4f})")
+                        save_state()
                         return {"best_val_loss": best, "history": history, "steps": step}
+                save_state()
             if step >= cfg.max_steps:
                 break
     return {"best_val_loss": best, "history": history, "steps": step}

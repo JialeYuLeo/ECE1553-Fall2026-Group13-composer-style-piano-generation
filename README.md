@@ -1,47 +1,44 @@
-# Composer-Style Piano Music Generation
+# Composer-Style Piano Music Generation — v3
 
 **ECE1553 Applied Deep Learning · Fall 2026 · Group 13**
 
-This project studies piano music generation conditioned on composer
-style, comparing LSTM and transformer-based models.
+The local v3 pipeline prepares MAESTRO and Aria-MIDI, trains style classifiers J and S,
+pretrains P on Aria, fine-tunes B/C/D, and trains A/B0 from scratch. Evaluation writes
+metrics, plots, and listening-test MIDI to the run directory.
 
-See [Proposal.md](./Proposal.md) for the research questions, planned
-models, dataset, and evaluation plan.
+## Run locally
 
+1. Install the dependencies in your local Python environment. Python 3.10 on Windows
+   with a CUDA-enabled PyTorch installation is the tested setup.
 
-## Setup
+   ```powershell
+   py -3.10 -m pip install -r requirements.txt
+   ```
 
-The current local setup has been tried with Python 3.10 on Windows.
-A separate virtual environment is optional.
+2. Open [ECE1553_composer_experiment_v3_local_auto.ipynb](./ECE1553_composer_experiment_v3_local_auto.ipynb)
+   from the repository and select that environment as the kernel.
+3. Run the notebook in order. With the default `TRAIN = False`, **Run All** opens
+   saved results, if available, without downloading data or training. Set
+   `TRAIN = True` to run the experiment. Use `QUICK = True` for a shorter run or
+   leave it at `False` for the full schedule.
 
-Install the project dependencies from the repository root:
+`ASSETS_ROOT` defaults to the sibling local experiment folder if its Aria cache
+is present; otherwise it defaults to this checkout. Set `EXISTING_RUN` to view a
+completed experiment. For a new run, keep the same `OUT_DIR` and settings to resume
+from the last saved checkpoint, or choose another output directory to start over.
 
-**Windows**
+If `runs/v3_completed` is present, the notebook opens that run by default. Its
+best model weights and results are separate from new training outputs. Set
+`LOAD_MODEL` to a model name (for example, `"B"`) to load its weights into
+`trained_model` without retraining. This is a completed-run snapshot, not an
+optimizer checkpoint for resuming training.
 
-```powershell
-py -3.10 -m pip install -r requirements.txt
-```
+## Layout
 
-**macOS**
+- [code_v3/](./code_v3/) — shared v3 implementation imported directly by the notebook.
+- `data/` and `extra_data/` — MAESTRO and Aria caches. If absent, the training
+  cells prepare them (fresh Aria extraction requires `tar`).
+- `runs/` — checkpoints, report tables, plots, generated tokens, and MIDI.
+- `exports/` — optional local copies of results.
 
-```bash
-python3 -m pip install -r requirements.txt
-```
-
-On Windows, the requirements specify PyTorch 2.8.0. If you plan to use
-an NVIDIA GPU, install the appropriate PyTorch CUDA build for your
-machine and verify that CUDA is available.
-
-## Download the dataset
-
-1. Open `notebooks/01_data_preparation.ipynb` in VS Code or Jupyter.
-2. Select the Python environment where you installed the dependencies.
-3. Run the notebook cells in order.
-
-The notebook downloads and extracts the MAESTRO v3 MIDI-only dataset
-into `data/` and checks that the MIDI files listed in the metadata exist.
-The dataset is not committed to Git.
-
-The notebook includes a Google Colab setup path, which will be tested
-after the current project files are pushed to the repository. Local
-macOS setup also remains to be tested.
+Data and outputs are not tracked by Git. No prior experiment version is required.

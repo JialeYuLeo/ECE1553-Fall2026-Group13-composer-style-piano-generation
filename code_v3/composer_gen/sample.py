@@ -3,7 +3,14 @@
 guidance = 1.0 -> plain conditional sampling
 guidance > 1.0 -> push harder toward the requested style
 guidance = 0.0 -> unconditional
-(ignored for model D, which has no style input)
+For model D the "no style" branch is the same prompt with the reference replaced by MASK
+tokens (`uncond_prompt`, v3); D models trained without reference dropout ignore guidance.
+
+v3 clip-free guidance (`clip_guidance` = a, 0 = off): a third branch sees the requested
+style but NOT the starting clip (`free_prompt`; empty for B/C, reference + BOS for D) and
+the logits move toward it:  l = l_c + (g - 1)(l_c - l_u) + a (l_free - l_c).
+a = 1 replaces the clip-conditioned prediction with the clip-free one; 0 < a < 1 loosens
+the clip's grip, which is what wins when a request conflicts with the clip.
 """
 from __future__ import annotations
 
@@ -54,7 +61,10 @@ def generate(model, prompt: torch.Tensor, n_new: int = 500, *, style_id=None,
              style_vec=None, temperature: float = 1.0, top_p: float = 0.95,
              guidance: float = 1.0, eos_id: int | None = None,
              banned_ids: list[int] | None = None,
-             generator: torch.Generator | None = None) -> torch.Tensor:
+             generator: torch.Generator | None = None,
+             uncond_prompt: torch.Tensor | None = None,
+             clip_guidance: float = 0.0,
+             free_prompt: torch.Tensor | None = None) -> torch.Tensor:
     """prompt: (B, T) starting clip (for D, the composer's bars go here).
     Returns (B, n_new) newly generated tokens only (what the judge should score)."""
     model.eval()
@@ -65,18 +75,28 @@ def generate(model, prompt: torch.Tensor, n_new: int = 500, *, style_id=None,
             raise ValueError(f"prompt ({prompt.size(1)}) + n_new ({n_new}) exceeds context "
                              f"{model.cfg.context}; shorten the prompt")
     uses_style = not (isinstance(model, StyleTransformer) and model.cfg.style_mode == "prompt")
-    use_cfg = uses_style and guidance != 1.0
+    use_cfg = guidance != 1.0 and (uses_style or uncond_prompt is not None)
+    use_free = clip_guidance != 0.0
+    if use_free and free_prompt is None:
+        free_prompt = prompt[:, :0]
 
     cond = _Branch(model, style_id, style_vec, drop_style=False)
-    uncond = _Branch(model, style_id, style_vec, drop_style=True) if use_cfg else None
+    uncond = _Branch(model, style_id, style_vec, drop_style=uses_style) if use_cfg else None
+    free = _Branch(model, style_id, style_vec, drop_style=False) if use_free else None
 
     out = []
     feed = prompt
+    first = True
     for _ in range(n_new):
-        logits = cond.step(feed)
+        lc = cond.step(feed)
+        logits = lc
         if use_cfg:
-            u = uncond.step(feed)
-            logits = u + guidance * (logits - u)
+            u = uncond.step(uncond_prompt if (first and uncond_prompt is not None) else feed)
+            logits = u + guidance * (lc - u)
+        if use_free:
+            f = free.step(free_prompt if first else feed)
+            logits = logits + clip_guidance * (f - lc)
+        first = False
         logits = logits.float()
         if banned_ids:
             logits[:, banned_ids] = float("-inf")

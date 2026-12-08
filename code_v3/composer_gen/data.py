@@ -105,6 +105,7 @@ class Vocab:
     transpose_table: np.ndarray      # (2K+1, V): id after shifting by k-K semitones, -1 if out of range
     max_shift: int
     pitch_of: dict                   # id -> MIDI pitch for Pitch_* tokens
+    mask: int = -1                   # MASK token: D's "no reference" placeholder (v3)
 
     @classmethod
     def from_tokenizer(cls, tok, max_shift: int = 3) -> "Vocab":
@@ -117,7 +118,7 @@ class Vocab:
                 table[row, i] = v.get(f"Pitch_{p + k}", -1)
         specials = [v[s] for s in ("PAD_None", "BOS_None", "EOS_None", "MASK_None")]
         return cls(V, v["PAD_None"], v["BOS_None"], v["EOS_None"], v["Bar_None"], specials,
-                   table, max_shift, pitch_of)
+                   table, max_shift, pitch_of, mask=v["MASK_None"])
 
     def transpose(self, ids: np.ndarray, k: int) -> np.ndarray:
         """Shift every pitch by k semitones; returns ids unchanged if any note falls off."""
@@ -216,6 +217,30 @@ class _Sampler:
         return self.pieces[int(torch.multinomial(self.w, 1, generator=g))]
 
 
+class StyleBalancedSampler:
+    """v3: picks a named composer with probability `named_frac` (uniformly among the named
+    composers present), otherwise a piece from everything else (OTHER); length-weighted
+    within the chosen group."""
+
+    def __init__(self, pieces, named_ids, named_frac: float = 0.8):
+        named_ids = tuple(named_ids)
+        self.named = [_Sampler([p for p in pieces if p.style == c]) for c in named_ids
+                      if any(p.style == c for p in pieces)]
+        named_set = set(named_ids)
+        rest = [p for p in pieces if p.style not in named_set]
+        self.rest = _Sampler(rest) if rest else None
+        if not self.named and self.rest is None:
+            raise ValueError("StyleBalancedSampler requires at least one piece")
+        if not 0 <= named_frac <= 1:
+            raise ValueError("named_frac must be between 0 and 1")
+        self.named_frac = named_frac if self.named and self.rest is not None else float(bool(self.named))
+
+    def pick(self, g=None) -> Piece:
+        if float(torch.rand(1, generator=g)) < self.named_frac:
+            return self.named[_ri(len(self.named), g)].pick(g)
+        return self.rest.pick(g)
+
+
 # --------------------------------------------------------------------------- style banks
 class StyleBank:
     """Reference material for C (judge embeddings) and D (reference bars), grouped by
@@ -263,17 +288,22 @@ class GeneratorChunks(Dataset):
     mode 'label'   -> {"tokens", "style_id"}
     mode 'encoder' -> {"tokens", "style_vec"}
     mode 'prompt'  -> {"tokens" = ref(R) + BOS + chunk, "loss_mask"}
+    mode 'plain'   -> {"tokens"}  (v3 pretraining: no style at all)
     For 'prompt' the chunk is chunk_len - R - 1 tokens so every mode fits the same context.
     fixed=True gives deterministic windows (validation/test).
+    v3: `sampler` overrides the length-weighted piece choice (e.g. StyleBalancedSampler);
+    `null_ref_prob` replaces D's reference with MASK tokens this often (style dropout,
+    which gives D a guidance dial like B and C).
     """
 
     def __init__(self, pieces, vocab: Vocab, mode: str, n_items: int, chunk_len=1024,
                  bank: StyleBank | None = None, ref_len=128, augment=False, fixed=False,
-                 seed=0, eval_len: int | None = None):
+                 seed=0, eval_len: int | None = None, sampler=None, null_ref_prob: float = 0.0):
         self.pieces, self.vocab, self.mode = pieces, vocab, mode
         self.n, self.bank, self.ref_len, self.augment = n_items, bank, ref_len, augment
         self.fixed, self.seed = fixed, seed
-        self.sampler = _Sampler(pieces)
+        self.sampler = sampler or _Sampler(pieces)
+        self.null_ref_prob = null_ref_prob
         body = chunk_len - ref_len - 1 if mode == "prompt" else chunk_len
         self.body_len = eval_len or body
 
@@ -293,6 +323,8 @@ class GeneratorChunks(Dataset):
             out["style_vec"] = torch.as_tensor(self.bank.style_vec(p.style, exclude=p, g=g))
         elif self.mode == "prompt":
             ref = self.vocab.transpose(self.bank.ref_bars(p.style, self.ref_len, p, g).astype(np.int64), k)
+            if self.null_ref_prob > 0 and float(torch.rand(1, generator=g)) < self.null_ref_prob:
+                ref = np.full(self.ref_len, self.vocab.mask, dtype=np.int64)
             mask = np.r_[np.zeros(self.ref_len + 1, bool), np.ones(len(ids), bool)]
             ids = np.r_[ref, [self.vocab.bos], ids]
             out["loss_mask"] = torch.as_tensor(mask)
