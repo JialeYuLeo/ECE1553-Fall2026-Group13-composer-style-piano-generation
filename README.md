@@ -22,8 +22,8 @@ metrics, plots, and listening-test MIDI to the run directory.
    and downloads only what is missing, independently of `TRAIN`. Set `TRAIN = True`
    to train or resume. Use `QUICK = True` for a shorter training run.
 
-`ASSETS_ROOT` defaults to the sibling local experiment folder if its Aria cache
-is present; otherwise it defaults to this checkout. Set `EXISTING_RUN` to view a
+`ASSETS_ROOT` defaults to this checkout. Set it to another directory only if
+your local data is stored elsewhere. Set `EXISTING_RUN` to view a
 completed experiment. For a new run, keep the same `OUT_DIR` and settings to resume
 from the last saved checkpoint, or choose another output directory to start over.
 
