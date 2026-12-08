@@ -1,0 +1,16 @@
+# Dataset archives, extracted inputs, and generated manifests
+/data/raw/
+/data/processed/
+*.zip
+
+# Python and Jupyter
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
