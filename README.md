@@ -8,11 +8,12 @@ metrics, plots, and listening-test MIDI to the run directory.
 
 ## Run locally
 
-1. Install the dependencies in your local Python environment. Python 3.10 on Windows
-   with a CUDA-enabled PyTorch installation is the tested setup.
+1. Install the dependencies using the Python environment you plan to select
+   as your notebook kernel. Windows with Python 3.10 and CUDA-enabled PyTorch
+   is the tested setup, not a requirement to use Python 3.10 specifically.
 
    ```powershell
-   py -3.10 -m pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
 2. Open [ECE1553_composer_experiment_v3_local_auto.ipynb](./ECE1553_composer_experiment_v3_local_auto.ipynb)
