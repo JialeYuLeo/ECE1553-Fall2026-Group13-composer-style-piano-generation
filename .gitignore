@@ -14,3 +14,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Training runs and generated samples
+/runs/
+/generated/
