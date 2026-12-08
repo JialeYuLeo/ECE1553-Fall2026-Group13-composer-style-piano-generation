@@ -1,6 +1,0 @@
-model,condition,margin,shift_vs_baseline
-real held-out music,-,"-0.124 [-0.162, -0.090]",
-C,held-out style summary,"-0.727 [-0.845, -0.612]","0.184 [0.057, 0.304] *"
-C,no style (null),"-0.911 [-1.028, -0.792]",(baseline)
-D,held-out reference bars,"-0.875 [-0.990, -0.757]","0.042 [-0.076, 0.167]"
-D,reference = prompt's composer,"-0.917 [-1.043, -0.788]",(baseline)
