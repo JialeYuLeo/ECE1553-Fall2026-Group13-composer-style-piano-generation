@@ -114,6 +114,25 @@ def check_v3_run(cfg: RunConfigV3) -> bool:
 
 
 # =========================================================================== 1. data
+def setup_v3_data(cfg: RunConfigV3) -> Path:
+    """Ensure local dataset inputs exist without creating or starting a training run."""
+    csv = D.download_maestro(cfg.data_root)
+    if not cfg.extra_store:
+        if not Path(cfg.extra_path).is_file():
+            raise FileNotFoundError(cfg.extra_path)
+        return csv
+    store = Path(cfg.extra_store)
+    cache = Path(cfg.extra_path).parent
+    if X.token_store_ready(store):
+        print("Using local Aria token store:", store)
+    elif any((cache / name).is_file() for name in ("aria_manifest_final.csv", "aria_manifest.csv")):
+        print("Using staged Aria preprocessing cache:", cache)
+    else:
+        extracted = X.download_aria(X.ExtraDataConfig(root=str(Path(cfg.data_root) / "aria")))
+        print("Aria MIDI ready:", extracted)
+    return csv
+
+
 def prepare_v3(cfg: RunConfigV3, csv_path: str | None = None) -> CtxV3:
     base = E.prepare(cfg, csv_path)
     ctx = CtxV3(**{f.name: getattr(base, f.name) for f in fields(Ctx)})

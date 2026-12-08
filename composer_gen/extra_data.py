@@ -292,7 +292,7 @@ def download_aria(cfg: ExtraDataConfig) -> Path:
     """Downloads and extracts the tarball to local disk. Returns the extract dir."""
     root = Path(cfg.root)
     out = root / cfg.subset
-    if (out / ".extracted").exists():
+    if next(out.rglob("metadata.json"), None) is not None and (out / ".extracted").is_file():
         return out
     root.mkdir(parents=True, exist_ok=True)
     fname = ARIA_FILE.format(subset=cfg.subset)
@@ -304,8 +304,10 @@ def download_aria(cfg: ExtraDataConfig) -> Path:
             hf_hub_download(ARIA_REPO, fname, repo_type="dataset", local_dir=str(root))
         except ImportError:
             import urllib.request
+            pending = tar.with_suffix(".gz.part")
             urllib.request.urlretrieve(
-                f"https://huggingface.co/datasets/{ARIA_REPO}/resolve/main/{fname}", tar)
+                f"https://huggingface.co/datasets/{ARIA_REPO}/resolve/main/{fname}", pending)
+            pending.replace(tar)
     out.mkdir(parents=True, exist_ok=True)
     print("extracting ...")
     subprocess.run(["tar", "-xzf", str(tar), "-C", str(out)], check=True)

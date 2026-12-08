@@ -13,11 +13,29 @@ __pycache__/
 # Datasets, checkpoints, and generated experiment outputs
 data/
 extra_data/
-runs/
+/runs/*
 exports/
 *.pt
 *.pth
 *.pkl
+
+# Share only the completed v3 snapshot, not arbitrary future run artifacts.
+!/runs/v3_completed/
+/runs/v3_completed/*
+!/runs/v3_completed/*_history.json
+!/runs/v3_completed/*_test.json
+!/runs/v3_completed/*.csv
+!/runs/v3_completed/validation_from_train.json
+!/runs/v3_completed/results/
+!/runs/v3_completed/listening_test/
+!/runs/v3_completed/A.pt
+!/runs/v3_completed/B.pt
+!/runs/v3_completed/C.pt
+!/runs/v3_completed/D.pt
+!/runs/v3_completed/J.pt
+!/runs/v3_completed/P.pt
+!/runs/v3_completed/S.pt
+!/runs/v3_completed/B0.pt
 
 # Operating system files
 .DS_Store

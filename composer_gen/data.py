@@ -26,16 +26,29 @@ def download_maestro(root: str | Path) -> Path:
     """Downloads + extracts the MIDI-only release (~57 MB). Returns the CSV path."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    csvs = list(root.rglob("maestro-v3.0.0.csv"))
-    if csvs:
-        return csvs[0]
+    def complete_metadata():
+        for csv in root.rglob("maestro-v3.0.0.csv"):
+            midi_files = pd.read_csv(csv, usecols=["midi_filename"]).midi_filename
+            if len(midi_files) and all((csv.parent / name).is_file() for name in midi_files):
+                return csv
+        return None
+
+    ready = complete_metadata()
+    if ready is not None:
+        print("Using local MAESTRO:", ready.parent)
+        return ready
     zpath = root / "maestro-v3.0.0-midi.zip"
     if not zpath.exists():
         print("downloading MAESTRO v3 MIDI ...")
-        urllib.request.urlretrieve(MAESTRO_URL, zpath)
+        pending = zpath.with_suffix(".zip.part")
+        urllib.request.urlretrieve(MAESTRO_URL, pending)
+        pending.replace(zpath)
     with zipfile.ZipFile(zpath) as z:
         z.extractall(root)
-    return next(root.rglob("maestro-v3.0.0.csv"))
+    ready = complete_metadata()
+    if ready is None:
+        raise FileNotFoundError(f"MAESTRO extraction is incomplete in {root}")
+    return ready
 
 
 # --------------------------------------------------------------------------- composers

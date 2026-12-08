@@ -17,17 +17,17 @@ metrics, plots, and listening-test MIDI to the run directory.
 
 2. Open [ECE1553_composer_experiment_v3_local_auto.ipynb](./ECE1553_composer_experiment_v3_local_auto.ipynb)
    from the repository and select that environment as the kernel.
-3. Run the notebook in order. With the default `TRAIN = False`, **Run All** opens
-   saved results, if available, without downloading data or training. Set
-   `TRAIN = True` to run the experiment. Use `QUICK = True` for a shorter run or
-   leave it at `False` for the full schedule.
+3. **Run All** displays the included completed run without training or downloading.
+   To set up datasets, set `SETUP_DATA = True`: the setup cell checks local files
+   and downloads only what is missing, independently of `TRAIN`. Set `TRAIN = True`
+   to train or resume. Use `QUICK = True` for a shorter training run.
 
 `ASSETS_ROOT` defaults to the sibling local experiment folder if its Aria cache
 is present; otherwise it defaults to this checkout. Set `EXISTING_RUN` to view a
 completed experiment. For a new run, keep the same `OUT_DIR` and settings to resume
 from the last saved checkpoint, or choose another output directory to start over.
 
-If `runs/v3_completed` is present, the notebook opens that run by default. Its
+The included [completed run](./runs/v3_completed/) opens by default. Its
 best model weights and results are separate from new training outputs. Set
 `LOAD_MODEL` to a model name (for example, `"B"`) to load its weights into
 `trained_model` without retraining. This is a completed-run snapshot, not an
@@ -35,10 +35,11 @@ optimizer checkpoint for resuming training.
 
 ## Layout
 
-- [code_v3/](./code_v3/) — shared v3 implementation imported directly by the notebook.
-- `data/` and `extra_data/` — MAESTRO and Aria caches. If absent, the training
-  cells prepare them (fresh Aria extraction requires `tar`).
+- [composer_gen/](./composer_gen/) — shared v3 implementation imported by the notebook.
+- `data/` and `extra_data/` — MAESTRO and Aria caches. The data setup cell
+  checks them (fresh Aria extraction requires `tar`); training builds token caches.
 - `runs/` — checkpoints, report tables, plots, generated tokens, and MIDI.
 - `exports/` — optional local copies of results.
 
-Data and outputs are not tracked by Git. No prior experiment version is required.
+Only the completed v3 snapshot is tracked. Datasets, caches, and new training outputs
+are not tracked by Git. No prior experiment version is required.

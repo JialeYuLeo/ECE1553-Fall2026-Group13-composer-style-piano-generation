@@ -1,0 +1,3 @@
+For each question, listen to qNN_A.mid and qNN_B.mid (real music by two different
+composers), then to qNN_clip.mid. Write A or B for the composer the clip sounds
+like. Don't open answer_key.csv. Chance is 50%.

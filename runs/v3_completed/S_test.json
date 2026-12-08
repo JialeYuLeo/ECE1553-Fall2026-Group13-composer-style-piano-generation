@@ -1,0 +1,12 @@
+{
+  "clip_acc": 0.7346491228070176,
+  "piece_acc": 0.8596491228070176,
+  "n_test_recordings": 57,
+  "chance": 0.25,
+  "per_composer_clip": {
+    "Bach": 0.8897058823529411,
+    "Mozart": 0.6964285714285714,
+    "Chopin": 0.665,
+    "Debussy": 0.65625
+  }
+}
