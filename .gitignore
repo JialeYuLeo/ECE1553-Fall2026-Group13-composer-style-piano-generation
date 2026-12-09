@@ -1,5 +1,5 @@
-# Dataset archives, extracted inputs, and generated manifests
-/data/raw/
+# Dataset archives and extracted inputs
+/data/maestro-v3.0.0/
 /data/processed/
 *.zip
 
@@ -14,3 +14,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Training runs and generated samples
+/runs/
+/generated/
