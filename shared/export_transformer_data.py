@@ -6,7 +6,10 @@ from pathlib import Path
 from miditok import REMI, TokenizerConfig
 from symusic import Score
 
-from shared.data_loader import load_data
+if __package__:
+    from .data_loader import load_data
+else:
+    from data_loader import load_data
 
 
 def export_transformer_data(project_root):
@@ -61,5 +64,6 @@ def export_transformer_data(project_root):
 
 
 if __name__ == "__main__":
-    for split, count in export_transformer_data(Path.cwd()).items():
+    project_root = Path(__file__).resolve().parents[1]
+    for split, count in export_transformer_data(project_root).items():
         print(f"{split}: {count} MIDI files exported")
