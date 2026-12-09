@@ -15,7 +15,9 @@ The authors released their code ([GitHub](https://github.com/AndyWeasley2004/Gen
 | `train.py` | `--stage pretrain \| finetune \| scratch`, with the released hyperparameters as defaults. Resumable. |
 | `generate.py` | The released sampling rules. `--bars N` gives fixed-length samples. Writes MIDI and `manifest.csv`. |
 | `midi.py` | Events → MIDI (velocity 64, as released). |
-| `colab_gnm.ipynb` | Downloads the release, checks the checkpoints, generates samples, and replicates fine-tuning. |
+| `maestro.py` | MAESTRO → GnM events from the team's shared manifests (same pieces, official splits, labels Bach / Beethoven / Chopin / Schubert / OTHER, Liszt held out). Extends the vocabulary with `Composer_Schubert`. |
+| `colab_gnm_maestro.ipynb` | **Released generality weights → fine-tune on MAESTRO** (GnM stage 2), then fixed-length generation for the team comparison. |
+| `colab_gnm.ipynb` | The full replication **from random initialisation**: downloads only the released training data and vocabulary, pre-trains (generality), fine-tunes our own generality model (mastery), trains the scratch ablation, and generates. |
 
 ## Checked against the released code
 
@@ -47,16 +49,33 @@ The public `finetune_adapter.py` and `train_score.py` both pass an argument (`st
 
 ## Run
 
-The easiest way is Colab: open `gnm/colab_gnm.ipynb`. Locally, with the release unzipped:
+The easiest way is Colab: open `gnm/colab_gnm.ipynb`. Every model starts from random initialisation; no released weights are used. Locally, with the released data unzipped:
 
 ```sh
-python -m gnm.generate --weights <mastery>.pt --vocab dictionary.pkl --out samples/mastery --n 5
-python -m gnm.train --stage finetune --init <generality>.pt --data <finetune events> \
-    --vocab dictionary.pkl --out runs/gnm_ft
-python -m gnm.prepare --midi <folder per composer> --out <events> --composer-from-folder
+# 1. generality: pre-train from random init
+python -m gnm.train --stage pretrain --data <pretrain_score> --vocab dictionary.pkl --out runs/generality
+# 2. mastery: fine-tune OUR generality model with adapters
+python -m gnm.train --stage finetune --init runs/generality/best.pt --data <finetune events> \
+    --vocab dictionary.pkl --out runs/mastery
+# ablation: four composers only, random init
+python -m gnm.train --stage scratch --data <finetune events> --vocab dictionary.pkl --out runs/scratch
+python -m gnm.generate --weights runs/mastery/best.pt --vocab dictionary.pkl --out samples/mastery --n 5
 ```
+
+The training log prints seconds per iteration and hours remaining. Stage 1 (released best: epoch 120, about 90k iterations of 4 × 2,400 tokens) is by far the longest.
+
+Loading the released checkpoints still works (`load_weights` accepts their raw state_dicts), which is useful only as a reference for comparing our results with theirs.
+
+## GnM on MAESTRO
+
+`colab_gnm_maestro.ipynb` uses the released **generality** (stage-1) checkpoint and runs GnM's stage-2 recipe on MAESTRO:
+- It adds the 5 adapters and uses LR 1e-5, with the other released fine-tuning settings.
+- Labels are sampled equally, and validation is MAESTRO's official validation split.
+
+**Composer tokens.** Bach, Beethoven and Chopin reuse the trained tokens. `Composer_Schubert` is new: it's appended after PAD, so every released ID keeps its meaning, and its embedding and output rows start as copies of `Composer_None`. OTHER uses `Composer_None`.
+
+**Representation caveat.** MAESTRO is recorded performances, not scores. Notes are snapped to the files' nominal 120 BPM 4/4 grid, so bars aren't musical bars, and velocity is dropped. When comparing with models that generate velocity, either ignore velocity in the evaluation or state the difference.
 
 ## Not done yet
 
 - **The released composer classifier** (their evaluator, `cls_head` checkpoint). The notebook only identifies it.
-- **Applying GnM to MAESTRO** for the team comparison. Use `prepare.py` on MAESTRO MIDI, mapping composers to folders. Note that this representation drops velocity and keeps only 4 tempo classes.

@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import random
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -28,30 +29,17 @@ def split_files(files, train_ratio=0.97, seed=42):
     return files[:k], files[k:]
 
 
-def transpose(tokens, shift):
-    if shift == 0:
-        return tokens
-    out = []
-    for t in tokens:
-        if t.startswith("Note_Pitch_"):
-            out.append(f"Note_Pitch_{int(t.rsplit('_', 1)[1]) + shift}")
-        else:
-            out.append(t)
-    return out
-
-
-def pitch_range(tokens):
-    ps = [int(t.rsplit("_", 1)[1]) for t in tokens if t.startswith("Note_Pitch_")]
-    return (min(ps), max(ps)) if ps else (60, 60)
-
-
 class SegmentDataset:
     def __init__(self, root, vocab, seq_len=2400, split="train", categories=None,
                  augment=False, train_ratio=0.97, seed=42, from_start_only=False,
                  max_files_per_category=0):
         self.vocab, self.seq_len, self.augment = vocab, seq_len, augment
         self.from_start_only = from_start_only
-        found = find_event_dirs(root)
+        # If root has train/ and validation/ folders (e.g. MAESTRO's official split), use
+        # them; otherwise split each category's files 97/3 as the released loader does.
+        split_root = Path(root) / ("train" if split == "train" else "validation")
+        presplit = (Path(root) / "train").is_dir() and (Path(root) / "validation").is_dir()
+        found = find_event_dirs(split_root if presplit else root)
         if categories:
             wanted = [c.lower() for c in categories]
             missing = [c for c in wanted if c not in found]
@@ -62,8 +50,11 @@ class SegmentDataset:
             raise ValueError(f"No .pkl event files under {root}")
         self.files = {}
         for cat, files in found.items():
-            tr, va = split_files(files, train_ratio, seed)
-            chosen = tr if split == "train" else va
+            if presplit:
+                chosen = sorted(files)
+            else:
+                tr, va = split_files(files, train_ratio, seed)
+                chosen = tr if split == "train" else va
             if max_files_per_category:
                 chosen = chosen[:max_files_per_category]
             if chosen:
@@ -75,16 +66,19 @@ class SegmentDataset:
         return {c: len(f) for c, f in self.files.items()}
 
     def _load(self, path):
+        """Token ids (int16) and bar starts, converted once per file and kept in memory
+        (65M tokens of pre-training data -> ~130 MB, vs several GB as strings)."""
         if path not in self._cache:
-            self._cache[path] = load_event_file(path)
+            tokens, bars = load_event_file(path)
+            bars = list(bars)
+            if not bars or bars[0] != 0:
+                bars.insert(0, 0)
+            self._cache[path] = (np.asarray(self.vocab.encode(tokens), dtype=np.int16), bars)
         return self._cache[path]
 
     def segment(self, path, rng: random.Random):
-        tokens, bars = self._load(path)
-        bars = list(bars)
-        if not bars or bars[0] != 0:
-            bars.insert(0, 0)
-        n, L = len(tokens), self.seq_len
+        ids, bars = self._load(path)
+        n, L = len(ids), self.seq_len
         # Released logic: a start must leave at least ~half a window of music.
         valid = [i for i, b in enumerate(bars[:-1]) if b <= n - (L // 2 - 2)]
         si = 0 if self.from_start_only or not valid else rng.choice(valid)
@@ -96,17 +90,18 @@ class SegmentDataset:
                 break
         if end is None:
             end = n
-        seg = tokens[start:end + 1] if end != n - 1 else tokens[start:end]
+        seg = ids[start:end + 1] if end != n - 1 else ids[start:end]
         if self.augment:
-            lo, hi = pitch_range(seg)
+            p = self.vocab.pitch_of[seg]
+            p = p[p >= 0]
+            lo, hi = (int(p.min()), int(p.max())) if p.size else (60, 60)
             shift = rng.choice(range(-3, 4))
             while lo + shift < 21 or hi + shift > 108:
                 shift = rng.choice(range(-3, 4))
-            seg = transpose(seg, shift)
+            seg = self.vocab.shift_table[shift][seg]
         if start != 0:
-            seg = [tokens[0], tokens[1]] + seg          # composer, tempo
-        ids = self.vocab.encode(seg)
-        return ids[:-1], ids[1:]
+            seg = np.concatenate([ids[:2], seg])        # composer, tempo
+        return seg[:-1], seg[1:]
 
     def collate(self, pairs):
         L, pad = self.seq_len, self.vocab.pad_id

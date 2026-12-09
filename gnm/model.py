@@ -199,7 +199,19 @@ def load_weights(path, vocab, map_location="cpu", adapter_positions=None, strict
     checkpoints ({"model": ..., "config": ...}). Adapter positions are inferred from the
     weights unless given (pass RELEASED_ADAPTERS to add fresh adapters for fine-tuning)."""
     obj = torch.load(path, map_location=map_location, weights_only=False)
-    sd = obj["model"] if isinstance(obj, dict) and "model" in obj else obj
+    sd = dict(obj["model"] if isinstance(obj, dict) and "model" in obj else obj)
+    n_old = sd["word_emb.emb_lookup.weight"].shape[0]
+    if n_old < vocab.size:
+        # Extended vocabulary (e.g. Composer_Schubert): ids < n_old are unchanged; new rows
+        # of the embedding and output layer start as copies of the Composer_None row.
+        src = vocab.event2idx.get("Composer_None", 0)
+        for key in ("word_emb.emb_lookup.weight", "dec_out_proj.weight", "dec_out_proj.bias"):
+            w = sd[key]
+            extra = w[src:src + 1].expand(vocab.size - n_old, *w.shape[1:]).clone()
+            sd[key] = torch.cat([w, extra], dim=0)
+        print(f"Grew vocabulary rows {n_old} -> {vocab.size} (new rows copied from Composer_None)")
+    elif n_old > vocab.size:
+        raise ValueError(f"checkpoint has {n_old} token rows but the vocabulary has {vocab.size}")
     found = detect_adapters(sd)
     cfg = GnMConfig(vocab_size=vocab.size, pad_id=vocab.pad_id,
                     adapter_positions=found if adapter_positions is None else adapter_positions)

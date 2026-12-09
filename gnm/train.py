@@ -172,7 +172,8 @@ def main(argv=None):
         tmp.replace(state_path)
 
     batches = train_set.train_batches(a.batch_size, seed=a.seed + it)
-    t0 = time.time()
+    t0, it0 = time.time(), it
+    total_its = a.epochs * iters_per_epoch
     run_loss, run_n = 0.0, 0
     while epoch < a.epochs:
         while it < (epoch + 1) * iters_per_epoch:
@@ -199,8 +200,10 @@ def main(argv=None):
                 scaler.update()
                 opt.zero_grad(set_to_none=True)
             if it % 100 == 0:
-                print(f"ep {epoch + 1} it {it} loss {run_loss / run_n:.4f} "
-                      f"lr {lr_at(it, a):.2e} {time.time() - t0:.0f}s", flush=True)
+                spi = (time.time() - t0) / (it - it0)
+                eta_h = spi * (total_its - it) / 3600
+                print(f"ep {epoch + 1}/{a.epochs} it {it}/{total_its} loss {run_loss / run_n:.4f} "
+                      f"lr {lr_at(it, a):.2e} | {spi:.2f} s/it, ~{eta_h:.1f} h left", flush=True)
             if it % a.save_every == 0:
                 save_state()
         epoch += 1

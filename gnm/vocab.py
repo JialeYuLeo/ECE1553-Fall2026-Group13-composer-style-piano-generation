@@ -34,16 +34,47 @@ class Vocab:
         self.eos_id = self.event2idx["EOS_None"]
         self.beat_pos = {i: int(e.split("_")[1]) for i, e in self.idx2event.items()
                          if re.fullmatch(r"Beat_\d+", e)}
+        # Id-level helpers for fast augmentation: pitch of each id (-1 if not a pitch) and,
+        # per semitone shift in -3..3, an id -> transposed-id lookup table.
+        import numpy as np
+        self.pitch_of = np.full(self.size, -1, dtype=np.int16)
+        for i, e in self.idx2event.items():
+            if e.startswith("Note_Pitch_"):
+                self.pitch_of[i] = int(e.rsplit("_", 1)[1])
+        self.shift_table = {}
+        for s in range(-3, 4):
+            t = np.arange(self.size, dtype=np.int16)
+            for i, p in enumerate(self.pitch_of):
+                key = f"Note_Pitch_{p + s}"
+                if p >= 0 and key in self.event2idx:
+                    t[i] = self.event2idx[key]
+            self.shift_table[s] = t
 
     def __len__(self):
         return self.size
 
     def composer_id(self, name: str) -> int:
         key = f"Composer_{name.capitalize() if name.lower() != 'none' else 'None'}"
+        if key not in self.event2idx and name.lower() == "other":
+            key = "Composer_None"          # MAESTRO 'other' label reuses the None token
         if key not in self.event2idx:
             have = sorted(k for k in self.event2idx if k.startswith("Composer_"))
             raise KeyError(f"{key} not in vocabulary; available: {have}")
         return self.event2idx[key]
+
+    def save_extended(self, path, new_tokens):
+        """Write a dictionary with PAD made explicit (keeping its released id) and
+        `new_tokens` appended after it, so every released id keeps its meaning and a
+        released checkpoint only needs extra rows at the end."""
+        e2i = dict(self.event2idx)
+        nxt = self.size
+        for t in new_tokens:
+            if t not in e2i:
+                e2i[t] = nxt
+                nxt += 1
+        with open(path, "wb") as f:
+            pickle.dump((e2i, {i: e for e, i in e2i.items()}), f)
+        return Vocab(path)
 
     def encode(self, event_strings):
         return [self.event2idx[e] for e in event_strings]
