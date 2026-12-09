@@ -1,6 +1,5 @@
-# Dataset archives, extracted inputs, and generated manifests
-/data/raw/
-/data/processed/
+# Dataset archives and extracted inputs
+/data/maestro-v3.0.0/
 *.zip
 
 # Python and Jupyter
