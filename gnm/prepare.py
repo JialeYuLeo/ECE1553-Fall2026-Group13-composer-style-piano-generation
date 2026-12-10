@@ -52,8 +52,9 @@ def _ticks_grids(num, den):
 
 
 def midi_to_events(path, composer="None"):
+    """`path` may also be an already-loaded mido.MidiFile (e.g. after apply_sustain)."""
     import mido
-    mid = mido.MidiFile(str(path))
+    mid = path if isinstance(path, mido.MidiFile) else mido.MidiFile(str(path))
     factor = 480 / mid.ticks_per_beat if mid.ticks_per_beat != 480 else 1.0
     msgs = []
     for track in mid.tracks:

@@ -13,6 +13,10 @@ Schubert, OTHER for every other or multi-composer piece; Liszt is held out entir
 Composer tokens: Bach/Beethoven/Chopin reuse the released tokens; Schubert gets a new token
 (its rows start as copies of Composer_None); OTHER uses Composer_None.
 
+Sustain pedal (on by default; --no-sustain to disable): before conversion each note is
+lengthened to where its sound actually stops under the sustain pedal (gnm/sustain.py).
+GnM's own converter ignores the pedal, which makes performance MIDI sound clipped.
+
 Caveat: MAESTRO is performance MIDI (rubato, no bar lines; files carry a nominal 120 BPM,
 4/4). GnM's representation is score-like, so notes are snapped to a nominal 120 BPM 4/4
 grid and velocity is dropped. Bars and beats are therefore not musical bars and beats.
@@ -28,7 +32,10 @@ from pathlib import Path
 
 import pandas as pd
 
+import mido
+
 from .prepare import midi_to_events
+from .sustain import apply_sustain
 from .vocab import Vocab, event_strings
 
 DEFAULT_COMPOSERS = ["Johann Sebastian Bach", "Ludwig van Beethoven", "Frédéric Chopin",
@@ -56,6 +63,8 @@ def main(argv=None):
     p.add_argument("--holdout", nargs="*", default=DEFAULT_HOLDOUT)
     p.add_argument("--splits", nargs="+", default=["train", "validation", "test"])
     p.add_argument("--max-pieces", type=int, default=0, help="debug: cap pieces per split")
+    p.add_argument("--no-sustain", action="store_true",
+                   help="don't apply the sustain pedal (GnM's converter as released)")
     a = p.parse_args(argv)
 
     root, out = Path(a.data_root), Path(a.out)
@@ -69,7 +78,7 @@ def main(argv=None):
     vocab = base.save_extended(out / "dictionary.pkl", new)
     print(f"vocabulary {base.size} -> {vocab.size}; new tokens: {new or 'none'}")
 
-    counts, skipped, unknown = Counter(), Counter(), Counter()
+    counts, skipped, unknown, pedal = Counter(), Counter(), Counter(), Counter()
     for split in a.splits:
         df = pd.read_csv(root / "data" / "processed" / f"{split}.csv", encoding="utf-8-sig")
         if a.max_pieces:
@@ -80,7 +89,11 @@ def main(argv=None):
                 skipped["holdout"] += 1
                 continue
             try:
-                events, bars = midi_to_events(root / row.midi_path, "None")
+                mid = mido.MidiFile(str(root / row.midi_path))
+                if not a.no_sustain:
+                    mid, st = apply_sustain(mid)
+                    pedal.update(st)
+                events, bars = midi_to_events(mid, "None")
             except Exception as e:                          # unreadable file
                 print(f"skip {row.midi_path}: {e}")
                 events = None
@@ -99,7 +112,10 @@ def main(argv=None):
                 pickle.dump((events, bars), f)
             counts[(split, lab)] += 1
     table = {s: {lab: counts[(s, lab)] for lab in list(named.values()) + ["other"]} for s in a.splits}
-    info = {"token_of": token_of, "pieces": table, "skipped": dict(skipped),
+    if pedal["notes"]:
+        pedal["extended_fraction"] = round(pedal["extended"] / pedal["notes"], 3)
+    info = {"token_of": token_of, "sustain_applied": not a.no_sustain,
+            "sustain_stats": dict(pedal), "pieces": table, "skipped": dict(skipped),
             "unknown_tokens": dict(unknown.most_common(20))}
     (out / "labels.json").write_text(json.dumps(info, indent=2))
     print(json.dumps(info, indent=2))

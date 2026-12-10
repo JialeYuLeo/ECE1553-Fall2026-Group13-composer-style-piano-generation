@@ -15,6 +15,7 @@ The authors released their code ([GitHub](https://github.com/AndyWeasley2004/Gen
 | `train.py` | `--stage pretrain \| finetune \| scratch`, with the released hyperparameters as defaults. Resumable. |
 | `generate.py` | The released sampling rules. `--bars N` gives fixed-length samples. Writes MIDI and `manifest.csv`. |
 | `midi.py` | Events → MIDI (velocity 64, as released). |
+| `sustain.py` | Applies the sustain pedal (MIDI CC 64) to note durations before GnM's converter runs. Used for MAESTRO; GnM's own converter ignores the pedal. |
 | `maestro.py` | MAESTRO → GnM events from the team's shared manifests (same pieces, official splits, labels Bach / Beethoven / Chopin / Schubert / OTHER, Liszt held out). Extends the vocabulary with `Composer_Schubert`. |
 | `colab_gnm_maestro.ipynb` | **Released generality weights → fine-tune on MAESTRO** (GnM stage 2), then fixed-length generation for the team comparison. |
 | `colab_gnm.ipynb` | The full replication **from random initialisation**: downloads only the released training data and vocabulary, pre-trains (generality), fine-tunes our own generality model (mastery), trains the scratch ablation, and generates. |
@@ -73,6 +74,12 @@ Loading the released checkpoints still works (`load_weights` accepts their raw s
 - Labels are sampled equally, and validation is MAESTRO's official validation split.
 
 **Composer tokens.** Bach, Beethoven and Chopin reuse the trained tokens. `Composer_Schubert` is new: it's appended after PAD, so every released ID keeps its meaning, and its embedding and output rows start as copies of `Composer_None`. OTHER uses `Composer_None`.
+
+**Sustain pedal (our addition).** MAESTRO is recorded on pianos with pedal sensors, and pianists often lift a key while the pedal keeps it sounding. Without the pedal, GnM's converter cuts those notes at the key release, and the music sounds clipped. `sustain.py` first moves each note's end to where its sound actually stops:
+- at the pedal release, if the key was released while the pedal was down;
+- at the next strike of the same key, if that comes first.
+
+The pedal messages are then dropped, so the vocabulary is unchanged and only the `Note_Duration` tokens get longer. On pedal-free MIDI the result is token-for-token identical to GnM's converter. The one exception is overlapping notes of the same pitch: GnM's converter silently drops the earlier one, while ours ends it at the re-strike. Use `--no-sustain` to reproduce the original behaviour.
 
 **Representation caveat.** MAESTRO is recorded performances, not scores. Notes are snapped to the files' nominal 120 BPM 4/4 grid, so bars aren't musical bars, and velocity is dropped. When comparing with models that generate velocity, either ignore velocity in the evaluation or state the difference.
 
