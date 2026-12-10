@@ -46,7 +46,13 @@ STAGES = {
 def device_and_amp():
     if torch.cuda.is_available():
         dev = torch.device("cuda")
-        dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        # Real BF16 needs compute capability 8.0+ (A100, L4, ...). On a T4 (7.5)
+        # torch.cuda.is_bf16_supported() can still return True via emulation, which pushes
+        # attention onto PyTorch's slow fallback kernel that stores the full T x T attention
+        # matrix in FP32 for every layer (~700 MB per layer at batch 4 x 2400 tokens) and
+        # runs out of memory. FP16 (+ loss scaling) uses the memory-efficient kernel there.
+        major, _ = torch.cuda.get_device_capability()
+        dtype = torch.bfloat16 if major >= 8 else torch.float16
         return dev, dtype
     if torch.backends.mps.is_available():
         return torch.device("mps"), None
