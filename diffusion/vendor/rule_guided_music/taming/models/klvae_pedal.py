@@ -3,14 +3,14 @@ import sys
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-import pytorch_lightning as pl
+# MusicDiT patch (see UPSTREAM.md): no pytorch_lightning; instantiate_from_config from load_utils.
 
-from taming.main import instantiate_from_config
+from load_utils import instantiate_from_config
 
 from taming.modules.diffusionmodules.model import Encoder, Decoder
 from taming.modules.distributions.distributions import DiagonalGaussianDistribution
 
-class AutoencoderKL(pl.LightningModule):
+class AutoencoderKL(nn.Module):  # MusicDiT patch: was pl.LightningModule
     def __init__(self,
                  ddconfig,
                  lossconfig,
