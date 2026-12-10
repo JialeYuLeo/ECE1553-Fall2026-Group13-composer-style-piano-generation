@@ -53,6 +53,9 @@ are relative to `diffusion/`.
 - `latest.pt` is written every `ckpt_every` steps, and `best.pt` whenever validation MSE reaches a new low.
 - `--resume latest` restores raw and EMA weights, the optimizer, the step, the data-order position and the RNG state. A resumed run is bit-identical to an uninterrupted one; a test checks this on CPU.
 - Starting a fresh run over an existing `latest.pt` is refused.
+- **Progress snapshots.** At each step in `train.sample_at_steps` (10k, 25k, 50k, then every 50k), the run keeps a full checkpoint `step_XXXXXXX.pt`. It also writes EMA DDIM-50 samples from pure noise for every composer to `runs/<run>/samples/step_XXXXXXX/`.
+  - Seeds (`sample_seeds`) are the same at every snapshot, so you can listen to the same noise improve.
+  - The training RNG is saved before each snapshot and restored after, so snapshots don't change the run.
 
 ### Sampling
 

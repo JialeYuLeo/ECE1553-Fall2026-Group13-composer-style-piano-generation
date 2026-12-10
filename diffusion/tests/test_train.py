@@ -134,6 +134,25 @@ def test_generation_through_checkpoint(tiny, tmp_path):
     assert (out / "export_info.json").exists()
 
 
+def test_progress_snapshots_do_not_change_training(tiny, tmp_path):
+    c, tr, va, m = tiny
+    c2 = copy.deepcopy(c)
+    c2["train"].update(sample_at_steps=[2], sample_seeds=[0])
+    _run(tiny, tmp_path / "plain", max_steps=4)
+    train(c2, train_split=tr, val_split=va, manifest=m, run_dir=tmp_path / "snap", max_steps=4, quiet=True)
+    a = load_checkpoint(tmp_path / "plain/checkpoints/latest.pt")
+    b = load_checkpoint(tmp_path / "snap/checkpoints/latest.pt")
+    assert all(torch.equal(a["model"][k], b["model"][k]) for k in a["model"])  # RNG isolated from sampling
+    assert all(torch.equal(a["ema"][k], b["ema"][k]) for k in a["ema"])
+    snap = tmp_path / "snap/samples/step_0000002"
+    rows = [json.loads(x) for x in (snap / "samples.jsonl").read_text().splitlines()]
+    assert sorted(r["composer_id"] for r in rows) == [0, 1, 2, 3] and all(r["sampler"] == "ddim50" for r in rows)
+    assert all((snap / r["midi"]).exists() and (snap / r["wav"]).exists() for r in rows)
+    assert rows[0]["checkpoint"] == "step_0000002.pt" and (tmp_path / "snap/checkpoints/step_0000002.pt").exists()
+    logged = [json.loads(x) for x in (tmp_path / "snap/metrics.jsonl").read_text().splitlines()]
+    assert any(r["kind"] == "samples" and r["samples"] == 4 for r in logged)
+
+
 def test_hidden_mps_fallback_is_refused(monkeypatch):
     monkeypatch.setenv("PYTORCH_ENABLE_MPS_FALLBACK", "1")
     with pytest.raises(RuntimeError):

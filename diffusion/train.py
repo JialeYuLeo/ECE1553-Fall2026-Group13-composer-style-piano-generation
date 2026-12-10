@@ -156,14 +156,34 @@ class MetricsLog:
             csv.writer(f).writerow([row.get(k, "") for k in self.FIELDS])
 
 
+def snapshot_samples(cfg, ema, step, ckpt_path, manifest, best_val, run_dir, device, vae_holder) -> dict[str, Any]:
+    """Progress samples without touching training state: the global RNG (consumed by VAE module
+    construction) is saved and restored, so a run with snapshots is identical to one without."""
+    from .sample import progress_samples
+    from .vae import load_vae
+
+    cpu_state = torch.get_rng_state()
+    mps_state = torch.mps.get_rng_state() if device.type == "mps" else None
+    try:
+        if "vae" not in vae_holder:
+            vae_holder["vae"], _ = load_vae(cfg, device)
+        return progress_samples(cfg, ema, step, ckpt_path, manifest, best_val,
+                                run_dir / "samples" / f"step_{step:07d}", device, vae_holder["vae"])
+    finally:
+        torch.set_rng_state(cpu_state)
+        if mps_state is not None:
+            torch.mps.set_rng_state(mps_state)
+
+
 # --------------------------------------------------------------------------- train
 def train(cfg, resume: str | None = None, max_steps: int | None = None, run_name: str | None = None,
           train_split: LatentSplit | None = None, val_split: LatentSplit | None = None,
           manifest: dict | None = None, run_dir: Path | None = None, quiet: bool = False) -> dict[str, Any]:
     t = cfg["train"]
-    if t["ckpt_every"] % t["log_every"] or t["val_every"] % t["log_every"]:
-        raise ValueError("ckpt_every and val_every must be multiples of log_every (the loss is checked for "
-                         "non-finite values at log steps, before any checkpoint is written)")
+    sample_steps = {int(s) for s in t.get("sample_at_steps") or []}
+    if t["ckpt_every"] % t["log_every"] or t["val_every"] % t["log_every"] or any(s % t["log_every"] for s in sample_steps):
+        raise ValueError("ckpt_every, val_every and sample_at_steps must be multiples of log_every (the loss is "
+                         "checked for non-finite values at log steps, before any checkpoint is written)")
     device = get_device(t["device"])
     assert_no_hidden_fallback(device)
     if manifest is None:
@@ -225,6 +245,7 @@ def train(cfg, resume: str | None = None, max_steps: int | None = None, run_name
         save_checkpoint(path, model=model, ema=ema, opt=opt, step=step, sampler=sampler, cfg=cfg, manifest=manifest,
                         best_val=best_val, elapsed=elapsed0 + time.time() - t_start, device=device, last_val=last_val)
 
+    vae_holder: dict[str, Any] = {}
     t_start = time.time()
     t_log, step_log = time.time(), step
     acc = torch.zeros((), device=device)
@@ -263,6 +284,19 @@ def train(cfg, resume: str | None = None, max_steps: int | None = None, run_name
             if best_val is None or v["ema_val_mse"] < best_val:
                 best_val = v["ema_val_mse"]
                 checkpoint(ckpt_dir / "best.pt")
+        if step in sample_steps:
+            snap = ckpt_dir / f"step_{step:07d}.pt"
+            checkpoint(snap)
+            t_s = time.time()
+            try:
+                res = snapshot_samples(cfg, ema, step, snap, manifest, best_val, run_dir, device, vae_holder)
+                row = {"step": step, "kind": "samples", "seconds": round(time.time() - t_s, 1), **res}
+            except Exception as e:  # listening aid only: report loudly, keep training
+                row = {"step": step, "kind": "samples_error", "error": f"{type(e).__name__}: {e}"}
+            log.write(row)
+            if not quiet or row["kind"] == "samples_error":
+                print(json.dumps(row), flush=True)
+            t_log = time.time()  # keep steps_per_s about training only
         if step % t["ckpt_every"] == 0 or step == total_steps:
             checkpoint(ckpt_dir / "latest.pt")
     return {"run_dir": str(run_dir), "step": step, "best_val_mse": best_val, "last_val": last_val}

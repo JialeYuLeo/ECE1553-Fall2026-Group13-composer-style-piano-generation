@@ -151,6 +151,26 @@ def _write_info(cfg, out_dir: Path, meta: dict[str, Any], sampler: str) -> None:
     })
 
 
+def progress_samples(cfg, ema, step: int, ckpt_path: Path, manifest: dict[str, Any], best_val: float | None,
+                     out_dir: Path, device: torch.device, vae) -> dict[str, Any]:
+    """In-training snapshot: EMA weights + DDIM-50 from fixed seeds for every composer class."""
+    from .train import provenance
+
+    meta = {"checkpoint": str(ckpt_path), "checkpoint_sha256": sha256_file(ckpt_path), "step": step,
+            "best_val_mse": best_val, "latent_scale": manifest["scale"], "composer_map": manifest["composer_map"],
+            "provenance": provenance(cfg, manifest), "config": cfg}
+    diffusion = GaussianDiffusion.from_config(cfg, device)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seeds = [int(s) for s in cfg["train"].get("sample_seeds", [0, 1])]
+    rows = []
+    for c in manifest["composer_map"]["classes"]:
+        rows += _generate(cfg, ema, meta, vae, diffusion, c["id"], seeds, "ddim50", out_dir, True, device)
+    _merge_jsonl(out_dir / "samples.jsonl", rows)
+    _write_info(cfg, out_dir, meta, "ddim50")
+    return {"dir": str(out_dir), "samples": len(rows), "notes_per_sample": [r["notes"] for r in rows],
+            "non_silent": sum(bool(r["wav_non_silent"]) for r in rows)}
+
+
 def generate(cfg, composer: int, seeds: list[int], sampler: str | None = None, checkpoint: str | None = None,
              out_dir: str | None = None, wav: bool = True, device_name: str | None = None) -> list[dict[str, Any]]:
     sampler = sampler or cfg["sample"]["sampler"]

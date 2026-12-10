@@ -76,6 +76,10 @@ train:   # spec §7
   val_batch_size: 64
   val_seed: 1234             # fixed timestep/noise draws for validation
   run_name: musicdit_small
+  # progress snapshots: full checkpoint + EMA DDIM-50 samples from pure noise for every composer,
+  # same seeds each time so the evolution is directly comparable (runs/<run>/samples/step_XXXXXXX/)
+  sample_at_steps: [10000, 25000, 50000, 100000, 150000, 200000, 250000, 300000]
+  sample_seeds: [0, 1]
 
 sample:
   sampler: ddim50            # or ddpm1000
