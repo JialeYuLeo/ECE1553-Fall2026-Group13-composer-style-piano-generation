@@ -18,3 +18,9 @@ Desktop.ini
 # Training runs and generated samples
 /runs/
 /generated/
+
+# diffusion/ (MusicDiT-Small): local assets, caches, checkpoints, logs, generated audio
+/diffusion/assets/
+/diffusion/cache/
+/diffusion/runs/
+/diffusion/outputs/
