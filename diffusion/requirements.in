@@ -1,0 +1,22 @@
+# MusicDiT-Small (diffusion/) top-level dependencies. Python 3.12.
+# Fully resolved pins live in requirements.lock (uv pip compile); install from that.
+#
+# Upstream parity pins (rule-guided-music environment.yml @8ab4fa7):
+timm==0.9.2                  # DiTRotary uses timm.layers.use_fused_attn, Mlp, Attention
+rotary-embedding-torch==0.3.2
+mido==1.2.10                 # backend of the vendored pretty_midi fork
+six                          # imported by the pretty_midi fork (stock 0.2.10 dependency)
+setuptools<81                # provides pkg_resources, imported by the pretty_midi fork
+#
+# Current releases (upstream used torch 2.0.1+CUDA; we need MPS on Apple Silicon):
+torch
+torchvision                  # required by timm 0.9.2 at import time
+numpy
+pandas
+omegaconf                    # reads the upstream VAE YAML
+pyyaml
+tqdm
+pytest
+#
+# Deliberately NOT installed: pytorch-lightning, music21, matplotlib, stock pretty_midi
+# (the modified pretty_midi fork is vendored under diffusion/vendor/ and must win).

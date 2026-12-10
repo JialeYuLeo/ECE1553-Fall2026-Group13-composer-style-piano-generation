@@ -1,0 +1,88 @@
+# MusicDiT-Small configuration (spec: MusicDiT_Small_Design_v2_final, V2).
+# Relative paths are resolved against the diffusion/ directory.
+seed: 0
+
+paths:
+  maestro_zip: assets/maestro/maestro-v3.0.0-midi.zip
+  maestro_dir: assets/maestro/maestro-v3.0.0
+  vae_ckpt: assets/vae/epoch_14.ckpt
+  vae_weights: assets/vae/epoch_14.vae_state_dict.pt   # tensors-only copy of the VAE weights
+  soundfont: assets/soundfonts/FluidR3_GM.sf2
+  upstream_midi_list: assets/upstream/all_midi.csv       # Huang's VAE/DiT training file list
+  data_dir: cache/data                                   # performance/window manifests, composer map
+  latent_dir: cache/latents                              # latent cache (see dataset.py)
+  runs_dir: runs
+  outputs_dir: outputs
+
+assets:   # downloaded by `cli fetch`, verified by SHA256
+  maestro_zip:
+    url: https://storage.googleapis.com/magentadata/datasets/maestro/v3.0.0/maestro-v3.0.0-midi.zip
+    sha256: 70470ee253295c8d2c71e6d9d4a815189e35c89624b76d22fce5a019d5dde12c
+  vae_ckpt:
+    url: https://huggingface.co/yjhuangcd/rule-guided-music/resolve/main/trained_models/VAE/epoch_14.ckpt
+    sha256: 2499482047f2cd669b0a943c62f5f22cc2513921d669988a008b0c32b2572bbb
+  soundfont:
+    url: https://github.com/pianobooster/fluid-soundfont/releases/download/v3.1/FluidR3_GM.sf2
+    sha256: 74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0
+    license: "MIT (Frank Wen), https://raw.githubusercontent.com/pianobooster/fluid-soundfont/master/COPYING"
+  upstream_midi_list:
+    url: https://raw.githubusercontent.com/yjhuangcd/rule-guided-music/8ab4fa72aad202af16c3ddf676615e52d3d85c63/datasets/all_midi.csv
+    sha256: 8224fa7707986984dbac12a3cdcdc97ab685f28730c1b5b7faf82a12df6f3a3c
+
+data:
+  fs: 100                    # frames per second (10 ms)
+  window_frames: 1024        # 10.24 s clip
+  segment_frames: 128        # VAE input width (1.28 s)
+  train_stride: 512
+  eval_stride: 1024          # validation and test
+  num_target_composers: 3    # K = 3 targets + OTHER
+  preprocessing_version: musicdit-v2.0
+  num_workers: 8             # MIDI parsing processes
+
+vae:
+  encode_microbatch: 64      # 128x128 segments per VAE forward
+  device: mps
+
+model:   # DiTRotary arguments (spec §4)
+  input_size: [128, 16]
+  patch_size: 8
+  in_channels: 4
+  hidden_size: 256
+  depth: 6
+  num_heads: 8
+  mlp_ratio: 4.0
+  num_classes: 4
+  class_dropout_prob: 0.0
+  learn_sigma: false
+
+diffusion:   # spec §6
+  num_timesteps: 1000
+  beta_start: 1.0e-4
+  beta_end: 0.02
+  ddim_spacing: ddim50
+
+train:   # spec §7
+  device: mps
+  batch_size: 8
+  lr: 1.0e-4
+  weight_decay: 0.0
+  grad_clip: 1.0
+  ema_decay: 0.999
+  max_steps: 300000          # configurable; extend based on validation/sample quality
+  log_every: 100
+  val_every: 5000
+  ckpt_every: 5000
+  val_max_windows: null      # null = every validation window
+  val_batch_size: 64
+  val_seed: 1234             # fixed timestep/noise draws for validation
+  run_name: musicdit_small
+
+sample:
+  sampler: ddim50            # or ddpm1000
+  checkpoint: best           # best | latest | path
+  seeds_per_composer: 4
+  batch_size: 8
+
+render:
+  sample_rate: 44100
+  gain: 0.5                  # FluidSynth adds its own ~2.9 s release tail after the clip end
