@@ -18,6 +18,7 @@ The authors released their code ([GitHub](https://github.com/AndyWeasley2004/Gen
 | `sustain.py` | Applies the sustain pedal (MIDI CC 64) to note durations before GnM's converter runs. Used for MAESTRO; GnM's own converter ignores the pedal. |
 | `maestro.py` | MAESTRO → GnM events from the team's shared manifests (same pieces, official splits, labels Bach / Beethoven / Chopin / Schubert / OTHER, Liszt held out). Extends the vocabulary with `Composer_Schubert`. |
 | `colab_gnm_maestro.ipynb` | **Released generality weights → fine-tune on MAESTRO** (GnM stage 2), then fixed-length generation for the team comparison. |
+| `colab_gnm_paper_data.ipynb` | **Is the problem MAESTRO or our code?** On GnM's own released data and weights: (0) their data round-tripped through our decoder, (1) the released Mastery model sampled with our generator, (2) our fine-tuning of the released generality model on their four-composer data. |
 | `colab_gnm.ipynb` | The full replication **from random initialisation**: downloads only the released training data and vocabulary, pre-trains (generality), fine-tunes our own generality model (mastery), trains the scratch ablation, and generates. |
 
 ## Checked against the released code
