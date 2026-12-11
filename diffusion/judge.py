@@ -24,7 +24,7 @@ from torch import nn
 import torch.nn.functional as F
 
 from . import upstream
-from .common import cfg_path, load_config, resolve
+from .common import cfg_path, default_device, load_config, resolve
 from .dataset import cache_dir_for
 from .preprocess import load_metadata
 
@@ -278,7 +278,7 @@ if __name__ == "__main__":
         print(json.dumps(summary, indent=2, default=str))
     else:
         d = load_data()
-        dev = torch.device("mps")
+        dev = default_device()
         t0 = time.time()
         model, info = train(d, dev, steps=a.steps, width=a.width, pitch_shift=a.pitch_shift, lr=a.lr, seed=a.seed)
         info["train_seconds"] = round(time.time() - t0, 1)

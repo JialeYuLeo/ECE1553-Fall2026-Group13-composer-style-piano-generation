@@ -39,19 +39,34 @@ def sha256_file(path: str | Path, chunk: int = 1 << 22) -> str:
 
 
 def get_device(name: str) -> torch.device:
-    """Return the requested device. Never falls back silently: MPS must exist if asked for."""
+    """Return the requested device. Never falls back silently to CPU.
+
+    "auto" = CUDA if available (Colab), otherwise MPS (Apple Silicon).
+    """
+    if name == "auto":
+        name = "cuda" if torch.cuda.is_available() else "mps"
+    if name == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA requested but torch.cuda.is_available() is False")
+        return torch.device("cuda")
     if name == "mps":
         if not torch.backends.mps.is_available():
             raise RuntimeError("MPS requested but torch.backends.mps.is_available() is False")
         return torch.device("mps")
     if name == "cpu":
         return torch.device("cpu")
-    raise ValueError(f"unsupported device {name!r} (use 'mps' or 'cpu')")
+    raise ValueError(f"unsupported device {name!r} (use 'auto', 'cuda', 'mps' or 'cpu')")
+
+
+def default_device() -> torch.device:
+    return get_device("auto")
 
 
 def synchronize(device: torch.device) -> None:
     if device.type == "mps":
         torch.mps.synchronize()
+    elif device.type == "cuda":
+        torch.cuda.synchronize()
 
 
 def seed_everything(seed: int) -> None:

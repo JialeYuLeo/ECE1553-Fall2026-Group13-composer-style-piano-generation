@@ -17,7 +17,7 @@ import pandas as pd
 import torch
 
 from . import upstream, xl
-from .common import cfg_path, load_config, resolve, synchronize
+from .common import cfg_path, default_device, load_config, resolve, synchronize
 from .dataset import cache_dir_for, load_cache_manifest
 from .diffusion import GaussianDiffusion
 from .render import postprocess, roll_to_midi, write_midi
@@ -128,7 +128,7 @@ def load_rung(rung: int, device) -> torch.nn.Module:
 
 def generate(rung: int, labels: list[int], ws: tuple[float, ...] = WS, seeds: list[int] = SEEDS, bs: int = 8) -> None:
     cfg = load_config()
-    dev = torch.device("mps")
+    dev = default_device()
     net = load_rung(rung, dev)
     vae, _ = load_vae(cfg, dev)
     diffusion = GaussianDiffusion.from_config(cfg, dev)
@@ -163,7 +163,7 @@ def generate(rung: int, labels: list[int], ws: tuple[float, ...] = WS, seeds: li
 def real_reference(n_train: int = 3000, seed: int = 3) -> None:
     """Raw and VAE-reconstructed notes for all named-composer test windows; raw notes for train windows."""
     cfg = load_config()
-    dev = torch.device("mps")
+    dev = default_device()
     cache = cache_dir_for(cfg)
     man = load_cache_manifest(cfg)
     test = pd.read_csv(cache / "test_index.csv")
@@ -196,41 +196,46 @@ def real_reference(n_train: int = 3000, seed: int = 3) -> None:
                       "recon_notes_mean": float(np.mean([len(n) for n in recon]))}), flush=True)
 
 
-def dc_windows() -> pd.DataFrame:
+def dc_windows(per_class: int = DC_PER_CLASS) -> pd.DataFrame:
     cache = cache_dir_for(load_config())
     test = pd.read_csv(cache / "test_index.csv").reset_index().rename(columns={"index": "row"})
     rng = np.random.default_rng(DC_SEED)
-    parts = [test[test.composer_id == c].iloc[np.sort(rng.choice((test.composer_id == c).sum(), DC_PER_CLASS, replace=False))]
+    parts = [test[test.composer_id == c].iloc[np.sort(rng.choice((test.composer_id == c).sum(), per_class, replace=False))]
              for c in range(3)]
     return pd.concat(parts).reset_index(drop=True)
 
 
 @torch.no_grad()
-def diffusion_classifier(rung: int, labels: list[int], name: str, bs: int = 48) -> None:
+def dc_mse(net, labels: list[int], dev, per_class: int = DC_PER_CLASS, pairs: int = DC_PAIRS, bs: int = 48):
+    """eps-MSE of every fixed real test window under every label, shared (t, eps) pairs -> (mse [n, K, L], windows, t)."""
     cfg = load_config()
-    dev = torch.device("mps")
-    man = load_cache_manifest(cfg)
-    k = xl.XL_SCALE / man["scale"]
-    win = dc_windows()
+    k = xl.XL_SCALE / load_cache_manifest(cfg)["scale"]
+    win = dc_windows(per_class)
     z_all = np.load(cache_dir_for(cfg) / "test_z0.npy", mmap_mode="r")
     z0 = torch.from_numpy(np.ascontiguousarray(z_all[win.row.values])) * k
-    n, K = len(win), DC_PAIRS
+    n, K = len(win), pairs
     g = torch.Generator().manual_seed(DC_SEED)
     t = (torch.arange(K).repeat(n, 1) * (1000 // K) + torch.randint(0, 1000 // K, (n, K), generator=g)).clamp(max=999)
     eps = torch.randn(n, K, 4, 128, 16, generator=g)
-    net = load_rung(rung, dev)
     diffusion = GaussianDiffusion.from_config(cfg, dev)
     flat_z = z0.repeat_interleave(K, 0)
     flat_t, flat_e = t.reshape(-1), eps.reshape(-1, 4, 128, 16)
     mse = torch.zeros(n * K, len(labels))
-    t0 = time.time()
     for i in range(0, n * K, bs):
         sl = slice(i, i + bs)
         zt = diffusion.q_sample(flat_z[sl].to(dev), flat_t[sl].to(dev), flat_e[sl].to(dev))
         for j, lab in enumerate(labels):
             y = torch.full((zt.shape[0],), lab, dtype=torch.long, device=dev)
             mse[sl, j] = (net(zt, flat_t[sl].to(dev), y) - flat_e[sl].to(dev)).pow(2).mean(dim=(1, 2, 3)).cpu()
-    mse = mse.reshape(n, K, len(labels)).numpy()
+    return mse.reshape(n, K, len(labels)).numpy(), win, t
+
+
+@torch.no_grad()
+def diffusion_classifier(rung: int, labels: list[int], name: str, bs: int = 48) -> None:
+    dev = default_device()
+    net = load_rung(rung, dev)
+    t0 = time.time()
+    mse, win, t = dc_mse(net, labels, dev, bs=bs)
     out = resolve(f"{OUT}/dc")
     out.mkdir(parents=True, exist_ok=True)
     rec = {"rung": rung, "labels": labels, "label_names": [xl.LABEL_NAMES[l] for l in labels], "t": t.numpy(),
@@ -272,7 +277,7 @@ def regression_check() -> None:
     """New code path (7-row table, GuidedEps w=1) must reproduce the recorded rung-0 notes for seeds 0-7."""
     expected = [193, 157, 106, 115, 28, 73, 23, 100]  # NOTES.md, Huang XL DDIM-50, Maestro, scale 1.2465
     cfg = load_config()
-    dev = torch.device("mps")
+    dev = default_device()
     net = load_rung(0, dev)
     vae, _ = load_vae(cfg, dev)
     diffusion = GaussianDiffusion.from_config(cfg, dev)

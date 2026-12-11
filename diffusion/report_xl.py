@@ -12,7 +12,7 @@ import numpy as np
 import torch
 
 from . import xl
-from .common import resolve
+from .common import default_device, resolve
 from .evalxl import OUT, SEEDS, Projector, frechet, music_features
 from .judge import CLASSES, load_judge, metrics, onset_raster, predict, wilson
 
@@ -317,7 +317,7 @@ def tables_md(s: dict) -> str:
 
 def main(judge_name: str | None = None) -> dict:
     RES.mkdir(parents=True, exist_ok=True)
-    dev = torch.device("mps")
+    dev = default_device()
     s: dict = {}
     real = load_real()
     recs = load_gen()

@@ -8,6 +8,7 @@ paths:
   vae_ckpt: assets/vae/epoch_14.ckpt
   vae_weights: assets/vae/epoch_14.vae_state_dict.pt   # tensors-only copy of the VAE weights
   soundfont: assets/soundfonts/FluidR3_GM.sf2
+  xl_ckpt: assets/huang_dit/ema_0.9999_1200000.pt        # Huang's released DiT-XL (EMA, 1.2M steps)
   upstream_midi_list: assets/upstream/all_midi.csv       # Huang's VAE/DiT training file list
   data_dir: cache/data                                   # performance/window manifests, composer map
   latent_dir: cache/latents                              # latent cache (see dataset.py)
@@ -25,6 +26,9 @@ assets:   # downloaded by `cli fetch`, verified by SHA256
     url: https://github.com/pianobooster/fluid-soundfont/releases/download/v3.1/FluidR3_GM.sf2
     sha256: 74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0
     license: "MIT (Frank Wen), https://raw.githubusercontent.com/pianobooster/fluid-soundfont/master/COPYING"
+  xl_ckpt:
+    url: https://huggingface.co/yjhuangcd/rule-guided-music/resolve/main/trained_models/diffusion/ema_0.9999_1200000.pt
+    sha256: 96ce23edff262eee1f4090067fb7fefc69cfefa7b03f4931e10693b40ea86375
   upstream_midi_list:
     url: https://raw.githubusercontent.com/yjhuangcd/rule-guided-music/8ab4fa72aad202af16c3ddf676615e52d3d85c63/datasets/all_midi.csv
     sha256: 8224fa7707986984dbac12a3cdcdc97ab685f28730c1b5b7faf82a12df6f3a3c
@@ -41,7 +45,7 @@ data:
 
 vae:
   encode_microbatch: 64      # 128x128 segments per VAE forward
-  device: mps
+  device: auto               # CUDA if available (Colab), else MPS
 
 model:   # DiTRotary arguments (spec §4)
   input_size: [128, 16]
