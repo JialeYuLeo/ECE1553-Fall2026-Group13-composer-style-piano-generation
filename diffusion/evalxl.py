@@ -27,6 +27,8 @@ OUT = "outputs/overnight"
 SEEDS = list(range(1000, 1064))
 WS = (1.0, 2.0, 4.0)
 DC_PER_CLASS, DC_PAIRS, DC_SEED = 100, 12, 7
+# 11 / 12 = rungs 1 / 2 retrained with learning rates scaled to the embedding (rung "1b" / "2b")
+METHOD_OF = {1: "rows", 2: "difffit", 3: "lora", 11: "rows", 12: "difffit"}
 
 
 # --------------------------------------------------------------------------- notes
@@ -118,7 +120,7 @@ def load_rung(rung: int, device) -> torch.nn.Module:
     if rung == 0:
         net = xl.composer_model()
     else:
-        method = {1: "rows", 2: "difffit", 3: "lora"}[rung]
+        method = METHOD_OF[rung]
         blob = torch.load(resolve(f"{OUT}/rung{rung}_{method}/checkpoint.pt"), map_location="cpu", weights_only=True)
         net = xl.load_finetuned(method, blob["ema"])
     return net.to(device).eval()
@@ -241,6 +243,31 @@ def diffusion_classifier(rung: int, labels: list[int], name: str, bs: int = 48) 
                       "pred_counts": {xl.LABEL_NAMES[l]: int((pred == l).sum()) for l in labels}}), flush=True)
 
 
+def random_samples(n: int = 4) -> None:
+    """Pre-registered (not hand-picked) listening set: the first n seeds of every generated set, MIDI + WAV."""
+    import shutil
+    from .render import midi_to_wav
+    cfg = load_config()
+    root = resolve(f"{OUT}/random_samples")
+    rows = []
+    for p in sorted(resolve(f"{OUT}/gen").glob("rung*/*.pkl")):
+        r = pickle.load(open(p, "rb"))
+        tag = f"{r['label_name']}_w{r['w']:g}"
+        for sid, seed, nn in list(zip(r["ids"], r["seeds"], r["n_notes"]))[:n]:
+            src = p.parent / "midi" / tag / f"{sid}.mid"
+            dst = root / f"rung{r['rung']}" / f"{sid}.mid"
+            if not dst.with_suffix(".wav").exists():
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(src, dst)
+                midi_to_wav(dst, dst.with_suffix(".wav"), cfg_path(cfg, "soundfont"), cfg["render"]["sample_rate"],
+                            cfg["render"]["gain"], 10.24)
+            rows.append({"rung": r["rung"], "label": r["label_name"], "w": r["w"], "seed": seed, "notes": nn,
+                         "midi": str(dst.relative_to(root)), "wav": str(dst.with_suffix(".wav").relative_to(root))})
+    (root / "index.json").write_text(json.dumps({"rule": f"first {n} pre-registered seeds of every set", "samples": rows},
+                                                indent=1))
+    print(json.dumps({"samples": len(rows)}), flush=True)
+
+
 def regression_check() -> None:
     """New code path (7-row table, GuidedEps w=1) must reproduce the recorded rung-0 notes for seeds 0-7."""
     expected = [193, 157, 106, 115, 28, 73, 23, 100]  # NOTES.md, Huang XL DDIM-50, Maestro, scale 1.2465
@@ -262,7 +289,7 @@ def regression_check() -> None:
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["gen", "real", "dc", "regress"])
+    ap.add_argument("stage", choices=["gen", "real", "dc", "regress", "samples"])
     ap.add_argument("--rung", type=int, default=0)
     ap.add_argument("--labels", default="")
     ap.add_argument("--ws", default="1,2,4")
@@ -275,5 +302,7 @@ if __name__ == "__main__":
         real_reference()
     elif a.stage == "regress":
         regression_check()
+    elif a.stage == "samples":
+        random_samples()
     else:
         diffusion_classifier(a.rung, labs, a.name)
