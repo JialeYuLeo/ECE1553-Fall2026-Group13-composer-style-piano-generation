@@ -255,3 +255,17 @@ Full write-up: `RESULTS.md`. Plan fixed beforehand: `results/preregistration.md`
 - matplotlib added to the requirements (plots only).
 
 **Finding:** label rows at learning rate 1e-3 drift (0.25–0.29 from Maestro; own label fits training windows worse than Maestro). At 2e-5 they move 0.016–0.023 and fit better than Maestro, but carry no composer-specific signal measurable by the judge, FD or the diffusion classifier.
+
+### Colab setup for full fine-tuning and routed LoRA (2026-12-11)
+
+- **New methods** in `xl.py`:
+  - `full`: every originally trainable weight; the rotary `freqs` stay frozen.
+  - `routed`: one rank-16 LoRA per composer on `qkv` / `proj` / `fc1` / `fc2`, chosen from the label by a forward pre-hook; Maestro/null use none. 24.8M parameters.
+- **Bug caught by the existing test:** training rotary `freqs` broke the second backward pass. Fixed by training only parameters created trainable.
+- **Device:** `get_device("auto")` = CUDA if available, else MPS (never CPU). `vae.device` is now `auto`; the cache id does not include the device, so the local cache is unchanged.
+- **Training on CUDA:** bf16 autocast for the forward pass; evaluation and sampling stay fp32, because ε-MSE gaps of about 1e-5 are below bf16 rounding.
+- **Checkpoints** now hold the EMA weights only (nothing read the raw weights).
+- **Config:** `xl_ckpt` added to the assets (URL verified: size 2,696,013,555, etag = our sha256).
+- **Judge on Colab:** `judge_A.pt` copied to `results/`, so Colab uses the same validated judge.
+- **Deliberately large learning rates** (user's choice): full 1e-4 (300-step warmup), routed 1e-3, label rows 1e-3; batch 64; guidance w = 1, 4, 8.
+- **Smoke runs on MPS** (4 and 3 steps, 2 clips): training → checkpoint → diffusion classifier → generation → judge table all ran. Test suite: 73 passed.

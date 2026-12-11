@@ -87,6 +87,15 @@ diffusion/
   assets/ cache/ runs/ outputs/ .venv/   gitignored local artifacts
 ```
 
+## Composer conditioning on Colab (A100)
+
+Open `colab/composer_finetune.ipynb` in Colab (A100 runtime) and run it top to bottom. It clones this branch (paste a read-only GitHub token), downloads the data and Huang's DiT-XL, builds the latent cache, then trains and evaluates two methods:
+
+- **full**: every weight of the XL model.
+- **routed**: one LoRA adapter per composer.
+
+Each run reports the diffusion-classifier accuracy and the judge gain on generated clips. Results and the cache are kept on Google Drive. Code: `finetune.py` (training), `quickeval.py` (evaluation), `xl.py` (methods). Earlier laptop results are in `RESULTS.md`.
+
 ## Licenses
 
 - Huang's `rule-guided-music` and its taming-transformers, latent-diffusion, guided-diffusion and pretty-midi parts are MIT.
