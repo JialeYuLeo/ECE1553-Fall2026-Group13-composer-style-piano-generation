@@ -145,4 +145,54 @@ Listening files are in `outputs/phase1/listen/`.
 
 **Tests:** `python -m diffusion.cli test` → 58 passed.
 
-**Estimate for Phase 3 (not started):** at about 27 steps/s, the configured 300k steps would take about 3.1 h of optimization. Validation adds about 8 s every 5k steps.
+### Phase 3: baseline training (complete; samples are not yet musical)
+
+**Run** (`runs/musicdit_small/`; spec §7 settings, unchanged)
+- 300,000 steps on MPS in **3.35 h** (26.3 steps/s).
+- Progress snapshots added `step_XXXXXXX.pt` checkpoints at 10k, 25k, 50k, then every 50k, plus EMA DDIM-50 samples. The RNG is isolated, and a test confirms the training is identical with and without snapshots.
+- EMA validation MSE: 0.1625 (10k) → 0.1360 (50k) → 0.1245 (100k) → 0.1189 (140k) → **0.1074 (300k, best)**. It was still decreasing at the end.
+- Per-class validation at 300k: Schubert 0.0992, Beethoven 0.1068, Chopin 0.1008, OTHER 0.1094.
+- Raw training MSE (10k-step block means) flattened near 0.12 from about 120k steps (constant LR).
+
+**Snapshot note density** (mean notes per 10.24 s clip, 8 samples; real clips average about 106)
+
+| Step | 10k | 25k | 50k | 100k | 150k | 200k | 250k | 300k |
+|---|---|---|---|---|---|---|---|---|
+| Mean notes | 8.6 | 4.2 | 5.6 | 20.0 | 16.0 | 10.9 | 11.1 | 21.5 |
+
+**Export** (`outputs/samples/musicdit_small_step0300000_ddim50/`)
+- Best checkpoint (300k), 4 seeds per composer, DDIM-50: 16 MIDI + WAV files and `samples.jsonl`.
+- 0–43 notes per clip. Seed 3 gives 0 notes for 3 of the 4 composers.
+
+**Sparsity diagnostics** (`outputs/diagnostics/sparsity/`, CPU, read-only on the checkpoints). Question: is it the model, the VAE or the MIDI conversion?
+- **MIDI conversion: not the cause.**
+  - Thresholds of −0.97 and −0.98 change nothing, because `uint8` conversion zeroes anything below −0.984 regardless.
+  - The adaptive background rule only mattered at 10k.
+  - Lowering the onset bar to 32 adds less than one note. The most permissive combination gives at most 14.8 notes.
+- **VAE decoding: not the cause.** Real latents decode to 105.5 notes against 106.1 in the original MIDI, and the pre-threshold activation distributions match.
+- **Diffusion model: the cause.**
+  - Generated rolls have about 0.25% active velocity pixels **before** thresholding, against 2.4% for real clips.
+  - Latent marginals are close (std 0.84–0.93), but neighbouring-position correlation is about half of real (time 0.05–0.09 vs 0.17; pitch 0.06–0.08 vs 0.16).
+  - The average real latent decodes to silence.
+- **Composer label has little effect.** Same-seed samples look nearly identical across all four labels.
+- **DDPM-1000 is not better** than DDIM-50: 10.3 vs 5.6 notes at 50k, but 2.4 vs 12.6 at 75k.
+- **Partial-noise restoration** (75k checkpoint, real latents):
+
+  | Start timestep | 200 | 500 | 800 | 980 |
+  |---|---|---|---|---|
+  | Notes recovered | 89% | 35% | 18% | 17% |
+
+  Local detail is learned; the global layout is not.
+- **Validation MSE by noise band** (`outputs/diagnostics/val_by_noise/`; paired, 128 windows):
+  - Low-noise bands (0–399) make up about 87% of the loss and were still improving 5–8% per 50k at 150k.
+  - The 500–800 bands, where layout is decided, were improving only 0.5–0.8% per 50k.
+  - At t ≥ 800, clean-latent error approaches its natural floor of about 1.
+
+**Assessment**
+- The pipeline is verified end to end. The failure looks like a capacity and data limitation, not a bug.
+- Huang's code defines `DiTRotary_B_8` (129.7M parameters) and `DiTRotary_XL_8` (674.0M). His data list has 18,227 pieces (mostly MuseScore scores, plus POP909 and Pop1K7). The spec's Small model is 7.45M parameters, trained on 962 MAESTRO performances, on one laptop GPU.
+- Which size and step count Huang actually trained is not verified offline (paper App. D.2).
+- Possible next steps, all of which depart from the spec and need the user's decision:
+  - fine-tune Huang's pretrained DiT (reverses the no-download rule);
+  - a larger model of our own;
+  - classifier-free guidance, min-SNR weighting and LR decay.
