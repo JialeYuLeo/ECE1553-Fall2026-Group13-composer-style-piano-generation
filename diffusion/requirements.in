@@ -17,6 +17,7 @@ omegaconf                    # reads the upstream VAE YAML
 pyyaml
 tqdm
 pytest
+matplotlib                   # results plots only (report_xl.py); added for the XL composer evaluation
 #
-# Deliberately NOT installed: pytorch-lightning, music21, matplotlib, stock pretty_midi
+# Deliberately NOT installed: pytorch-lightning, music21, stock pretty_midi
 # (the modified pretty_midi fork is vendored under diffusion/vendor/ and must win).
