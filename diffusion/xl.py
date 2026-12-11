@@ -31,7 +31,7 @@ LABEL_NAMES = ["Maestro", "Muscore", "Pop", "Schubert", "Beethoven", "Chopin"]
 COMPOSER_LABELS = (SCHUBERT, BEETHOVEN, CHOPIN)
 CACHE_TO_LABEL = {0: SCHUBERT, 1: BEETHOVEN, 2: CHOPIN, 3: MAESTRO}  # cache composer_id -> XL label
 TABLE_KEY = "y_embedder.embedding_table.weight"
-METHODS = ("rows", "difffit", "lora")
+METHODS = ("rows", "difffit", "lora", "full", "routed")
 
 
 def extend_label_table(old: torch.Tensor) -> torch.Tensor:
@@ -87,6 +87,53 @@ class LoRALinear(nn.Module):
         return self.base(x) + (x @ self.A.t() @ self.B.t()) * self.scale
 
 
+class RoutedLoRALinear(nn.Module):
+    """base(x) + scale * B_r(A_r(x)) with one adapter per composer r (Schubert, Beethoven, Chopin).
+
+    ``route`` holds one index per sample (0..2), or -1 for no adapter (Maestro, Muscore, Pop, null);
+    the model's forward pre-hook sets it from the labels. B starts at zero, so the model starts
+    exactly as the pretrained one.
+    """
+
+    def __init__(self, base: nn.Linear, routes: int = 3, rank: int = 16, alpha: float = 16.0):
+        super().__init__()
+        self.base = base
+        self.A = nn.Parameter(torch.randn(routes, rank, base.in_features) / base.in_features ** 0.5)
+        self.B = nn.Parameter(torch.zeros(routes, base.out_features, rank))
+        self.scale = alpha / rank
+        self.route: torch.Tensor | None = None
+
+    def forward(self, x):  # x [B, N, in]
+        out = self.base(x)
+        r = self.route
+        if r is None or r.shape[0] != x.shape[0]:
+            raise RuntimeError("route not set for this batch: call the whole model, not a sub-layer")
+        on = r >= 0
+        if not bool(on.any()):
+            return out
+        idx = r.clamp(min=0)
+        h = torch.einsum("bni,bri->bnr", x, self.A[idx].to(x.dtype))
+        d = torch.einsum("bnr,bor->bno", h, self.B[idx].to(x.dtype)) * self.scale
+        return out + d * on.view(-1, 1, 1).to(d.dtype)
+
+
+def add_routed_lora(net: nn.Module, rank: int = 16) -> None:
+    mods = []
+    for blk in net.blocks:
+        for parent, name in ((blk.attn, "qkv"), (blk.attn, "proj"), (blk.mlp, "fc1"), (blk.mlp, "fc2")):
+            m = RoutedLoRALinear(getattr(parent, name), rank=rank, alpha=float(rank))
+            setattr(parent, name, m)
+            mods.append(m)
+
+    def set_route(module, args):  # forward(x, t, y): composer labels 3-5 -> adapters 0-2, others -> none
+        y = args[2]
+        route = torch.where((y >= SCHUBERT) & (y <= CHOPIN), y - SCHUBERT, torch.full_like(y, -1))
+        for m in mods:
+            m.route = route
+
+    net.register_forward_pre_hook(set_route)
+
+
 def add_difffit(net: nn.Module) -> None:
     for blk in net.blocks:
         d = blk.norm1.normalized_shape[0]
@@ -102,19 +149,23 @@ def add_lora(net: nn.Module, rank: int = 8) -> None:
         blk.mlp.fc2 = LoRALinear(blk.mlp.fc2, rank)
 
 
-def prepare(net: nn.Module, method: str) -> dict[str, list[nn.Parameter]]:
+def prepare(net: nn.Module, method: str, rank: int = 8) -> dict[str, list[nn.Parameter]]:
     """Freeze everything, add the method's adapters, unfreeze its parameters.
 
     Returns parameter groups {"rows": [...], "shared": [...]}. Only composer rows 3-5 of the
     label table can change: a gradient mask zeroes the other rows' gradients (with weight decay
-    0, Adam then leaves them exactly unchanged).
+    0, Adam then leaves them exactly unchanged). "full" trains every weight; "routed" trains one
+    LoRA per composer (``rank``).
     """
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
     if method == "difffit":
         add_difffit(net)
     elif method == "lora":
-        add_lora(net)
+        add_lora(net, rank)
+    elif method == "routed":
+        add_routed_lora(net, rank)
+    was_trainable = {n: p.requires_grad for n, p in net.named_parameters()}  # rotary freqs are created frozen
     net.requires_grad_(False)
     table = net.y_embedder.embedding_table.weight
     table.requires_grad_(True)
@@ -125,8 +176,9 @@ def prepare(net: nn.Module, method: str) -> dict[str, list[nn.Parameter]]:
     for name, p in net.named_parameters():
         if name == TABLE_KEY:
             continue
-        if (method == "difffit" and (name.endswith(".bias") or name.endswith(".gamma"))) or \
-           (method == "lora" and (name.endswith(".A") or name.endswith(".B"))):
+        if (method == "full" and was_trainable[name]) or \
+           (method == "difffit" and (name.endswith(".bias") or name.endswith(".gamma"))) or \
+           (method in ("lora", "routed") and (name.endswith(".A") or name.endswith(".B"))):
             p.requires_grad_(True)
             shared.append(p)
     return {"rows": [table], "shared": shared}
@@ -136,10 +188,11 @@ def trainable_names(net: nn.Module) -> list[str]:
     return [n for n, p in net.named_parameters() if p.requires_grad]
 
 
-def load_finetuned(method: str, trainable: dict[str, torch.Tensor], state: dict | None = None) -> nn.Module:
+def load_finetuned(method: str, trainable: dict[str, torch.Tensor], state: dict | None = None,
+                   rank: int = 8) -> nn.Module:
     """Pretrained composer model + adapters + saved trainable tensors (every adapter key must be present)."""
     net = composer_model(state)
-    prepare(net, method)
+    prepare(net, method, rank)
     expected = set(trainable_names(net))
     if set(trainable) != expected:
         raise RuntimeError(f"trainable keys differ: missing {sorted(expected - set(trainable))[:5]}, "

@@ -116,3 +116,20 @@ def test_guidance_w1_is_conditional_and_formula(pretrained_state):
         assert torch.equal(xl.GuidedEps(net, 1.0)(z, t, y), e_c)
         g = xl.GuidedEps(net, 3.0)(z, t, y)
         assert torch.allclose(g, e_m + 3.0 * (e_c - e_m), atol=1e-5)
+
+
+def test_routed_adapter_only_affects_its_composer(pretrained_state):
+    """Changing the Schubert adapter changes Schubert-labelled outputs only."""
+    net = xl.composer_model(pretrained_state, tiny_builder)
+    xl.prepare(net, "routed", rank=4)
+    z, t = inputs()
+    labels = {lab: torch.full((4,), lab, dtype=torch.long) for lab in (xl.MAESTRO, *xl.COMPOSER_LABELS)}
+    with torch.no_grad():
+        before = {lab: net(z, t, y) for lab, y in labels.items()}
+        for m in net.modules():
+            if isinstance(m, xl.RoutedLoRALinear):
+                m.B[0].normal_()  # route 0 = Schubert
+        after = {lab: net(z, t, y) for lab, y in labels.items()}
+    assert not torch.allclose(after[xl.SCHUBERT], before[xl.SCHUBERT])
+    for lab in (xl.MAESTRO, xl.BEETHOVEN, xl.CHOPIN):
+        assert torch.equal(after[lab], before[lab])

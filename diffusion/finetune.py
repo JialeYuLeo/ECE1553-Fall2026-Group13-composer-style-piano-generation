@@ -1,4 +1,4 @@
-"""Fine-tune Huang's DiT-XL for composer conditioning: rows / difffit / lora (time-budgeted).
+"""Fine-tune Huang's DiT-XL for composer conditioning: rows / difffit / lora / full / routed (time-budgeted).
 
 Data: our cached training latents (scale s_cache) rescaled to Huang's scale (x 1.2465 / s_cache).
 Named composers -> rows 3-5; OTHER -> Maestro (label 0) as prior preservation (difffit/lora only).
@@ -16,7 +16,7 @@ import torch
 import torch.nn.functional as F
 
 from . import xl
-from .common import load_config, resolve, synchronize
+from .common import default_device, load_config, resolve, synchronize
 from .dataset import LatentSplit, cache_dir_for, load_cache_manifest
 from .diffusion import GaussianDiffusion
 from .train import assert_no_hidden_fallback
@@ -25,6 +25,9 @@ DEFAULTS = {
     "rows": {"lr_rows": 1e-3, "lr_shared": 0.0, "other_frac": 0.0, "label_drop": 0.0},
     "difffit": {"lr_rows": 1e-3, "lr_shared": 3e-4, "other_frac": 0.25, "label_drop": 0.1},
     "lora": {"lr_rows": 1e-3, "lr_shared": 1e-4, "other_frac": 0.25, "label_drop": 0.1},
+    # Colab runs: deliberately large learning rates (full fine-tunes usually use ~1e-5).
+    "full": {"lr_rows": 1e-3, "lr_shared": 1e-4, "other_frac": 0.25, "label_drop": 0.1, "warmup": 300},
+    "routed": {"lr_rows": 1e-3, "lr_shared": 1e-3, "other_frac": 0.25, "label_drop": 0.1, "rank": 16},
 }
 
 
@@ -63,8 +66,8 @@ def val_delta(net, diffusion, z_val, y_val, device, pairs: int = 4, seed: int = 
 
 
 def run(method: str, minutes: float, out_dir: str | Path, batch: int = 16, max_steps: int = 10**9, seed: int = 0,
-        log_every: int = 25, ckpt_every: int = 400, **overrides) -> dict:
-    dev = torch.device("mps")
+        log_every: int = 25, ckpt_every: int = 400, verbose: bool = False, **overrides) -> dict:
+    dev = default_device()
     assert_no_hidden_fallback(dev)
     hp = {**DEFAULTS[method], **overrides}
     out = resolve(out_dir)
@@ -87,8 +90,9 @@ def run(method: str, minutes: float, out_dir: str | Path, batch: int = 16, max_s
     y_val = to_label[val.y[vidx]]
 
     net = xl.composer_model()
-    groups = xl.prepare(net, method)
+    groups = xl.prepare(net, method, hp.get("rank", 8))
     net.to(dev)
+    amp = dev.type == "cuda"  # bf16 autocast for the training forward pass on CUDA only
     names = xl.trainable_names(net)
     params = dict(net.named_parameters())
     n_train = sum(params[n].numel() for n in names)
@@ -96,6 +100,7 @@ def run(method: str, minutes: float, out_dir: str | Path, batch: int = 16, max_s
                              {"params": groups["shared"], "lr": hp["lr_shared"]}], weight_decay=0.0)
     base_lrs = [g["lr"] for g in opt.param_groups]
     ema = {n: params[n].detach().clone() for n in names}
+    ema_list, param_list = list(ema.values()), [params[n] for n in names]
     diffusion = GaussianDiffusion.from_config(cfg, dev)
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
@@ -104,9 +109,8 @@ def run(method: str, minutes: float, out_dir: str | Path, batch: int = 16, max_s
     (out / "config.json").write_text(json.dumps(info, indent=2))
     log = open(out / "log.jsonl", "a")
 
-    def save(step, final=False):
-        blob = {"method": method, "step": step, "trainable": {n: params[n].detach().cpu() for n in names},
-                "ema": {n: v.detach().cpu() for n, v in ema.items()}, "info": info}
+    def save(step):  # EMA weights only (what is evaluated); keeps the full fine-tune checkpoint at ~2.7 GB
+        blob = {"method": method, "step": step, "ema": {n: v.detach().cpu() for n, v in ema.items()}, "info": info}
         tmp = out / "checkpoint.pt.tmp"
         torch.save(blob, tmp)
         tmp.replace(out / "checkpoint.pt")
@@ -121,18 +125,19 @@ def run(method: str, minutes: float, out_dir: str | Path, batch: int = 16, max_s
         y = y.to(dev)
         t = torch.randint(0, diffusion.T, (batch,), device=dev)
         eps = torch.randn_like(z0)
-        loss = F.mse_loss(net(diffusion.q_sample(z0, t, eps), t, y), eps)
+        with torch.autocast(device_type=dev.type, dtype=torch.bfloat16, enabled=amp):
+            pred = net(diffusion.q_sample(z0, t, eps), t, y)
+        loss = F.mse_loss(pred.float(), eps)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_([params[n] for n in names], 1.0)
-        warm = min(1.0, (step + 1) / 100)
+        warm = min(1.0, (step + 1) / hp.get("warmup", 100))
         for g, lr in zip(opt.param_groups, base_lrs):
             g["lr"] = lr * warm
         opt.step()
         decay = min(0.998, (1 + step) / (10 + step))  # EMA warmup: short runs must not stay near init
         with torch.no_grad():
-            for n in names:
-                ema[n].mul_(decay).add_(params[n].detach(), alpha=1 - decay)
+            torch._foreach_lerp_(ema_list, [p.detach() for p in param_list], 1 - decay)
         step += 1
         run_loss += loss.detach()
         run_n += 1
@@ -143,10 +148,12 @@ def run(method: str, minutes: float, out_dir: str | Path, batch: int = 16, max_s
                    "s_per_step": round(el / step, 3)}
             log.write(json.dumps(row) + "\n")
             log.flush()
+            if verbose:
+                print(row, flush=True)
             run_loss, run_n = torch.zeros((), device=dev), 0
         if step % ckpt_every == 0:
             save(step)
-    save(step, final=True)
+    save(step)
     elapsed = time.time() - t0
     with torch.no_grad():  # evaluate the EMA weights
         for n in names:
