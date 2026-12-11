@@ -196,3 +196,32 @@ Listening files are in `outputs/phase1/listen/`.
   - fine-tune Huang's pretrained DiT (reverses the no-download rule);
   - a larger model of our own;
   - classifier-free guidance, min-SNR weighting and LR decay.
+
+### Check: Huang's released DiT-XL with our sampler and decoder (2026-12-11, user-approved download)
+
+**Checkpoint** (`assets/huang_dit/`, gitignored)
+- File: `ema_0.9999_1200000.pt` from Hugging Face `yjhuangcd/rule-guided-music`, `trained_models/diffusion/`.
+- Size 2,696,013,555 bytes; sha256 `96ce23edff262eee1f4090067fb7fefc69cfefa7b03f4931e10693b40ea86375`.
+- Loaded with `weights_only=True`: 322 tensors, 673,971,626 parameters.
+
+**What the checkpoint shapes tell us**
+- `final_layer.linear` is (32, 1152), so the output is 4 channels: **`learn_sigma=False`**, matching upstream `script_util` defaults. The research report's claim of 8 output channels is wrong.
+- The label table is (4, 1152): 3 dataset classes plus a classifier-free-guidance null row, so it was trained with label dropout.
+- Upstream `DiTRotary_XL_8(input_size=(128,16), in_channels=4, num_classes=3, class_dropout_prob=0.1, learn_sigma=False)` loads it with `strict=True`.
+- Huang's diffusion defaults match ours: linear betas, T=1000, ε-prediction. His scale (1.2465) is multiplicative like ours.
+
+**Run** (scratch script; no repo code changed)
+- Our `GaussianDiffusion` sampler and `render_latents` / `decode_clip`, unchanged. Label 0 (Maestro), latent scale 1.2465, no guidance, MPS float32.
+- Seeds 0–7 for DDIM-50 (the same starting noise as our earlier samples), seeds 0–3 for DDPM-1000.
+- Output: `outputs/huang_xl_check/{ddim50,ddpm1000}/` (MIDI + WAV) and `info.json`.
+
+| Sampler | Time per sample (batch 8) | Notes per clip | Mean notes |
+|---|---|---|---|
+| DDIM-50 | 2.9 s | 193, 157, 106, 115, 28, 73, 23, 100 | 99.4 |
+| DDPM-1000 | 59.1 s | 48, 136, 83, 102 | 92.2 |
+
+For comparison: real clips average about 106 notes, and MusicDiT-Small at 300k averaged 21.5.
+
+**Result:** note density is realistic. The VAE, latent layout, sampler and MIDI path work end to end with a well-trained DiT, which supports the capacity and compute explanation for the baseline's sparsity. Musical quality is for listening.
+
+**Speed:** about 0.46 s per batch-8 forward pass of the XL model on MPS, so a training step is estimated at about 1.4 s.
