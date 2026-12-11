@@ -1,0 +1,1662 @@
+{
+  "notes": {
+    "rung0|Maestro|w1": 82.296875,
+    "rung1|Schubert|w1": 77.546875,
+    "rung1|Schubert|w2": 72.703125,
+    "rung1|Schubert|w4": 64.34375,
+    "rung1|Beethoven|w1": 76.9375,
+    "rung1|Beethoven|w2": 71.125,
+    "rung1|Beethoven|w4": 60.328125,
+    "rung1|Chopin|w1": 80.234375,
+    "rung1|Chopin|w2": 78.25,
+    "rung1|Chopin|w4": 73.921875,
+    "rung1b|Schubert|w1": 80.03125,
+    "rung1b|Schubert|w2": 78.609375,
+    "rung1b|Schubert|w4": 73.265625,
+    "rung1b|Beethoven|w1": 80.46875,
+    "rung1b|Beethoven|w2": 78.09375,
+    "rung1b|Beethoven|w4": 74.5625,
+    "rung1b|Chopin|w1": 80.34375,
+    "rung1b|Chopin|w2": 78.515625,
+    "rung1b|Chopin|w4": 74.859375,
+    "rung2|Schubert|w1": 79.765625,
+    "rung2|Schubert|w2": 78.09375,
+    "rung2|Schubert|w4": 74.359375,
+    "rung2|Beethoven|w1": 82.46875,
+    "rung2|Beethoven|w2": 82.671875,
+    "rung2|Beethoven|w4": 82.109375,
+    "rung2|Chopin|w1": 86.3125,
+    "rung2|Chopin|w2": 87.796875,
+    "rung2|Chopin|w4": 90.828125,
+    "rung2b|Schubert|w1": 86.546875,
+    "rung2b|Schubert|w2": 87.046875,
+    "rung2b|Schubert|w4": 89.09375,
+    "rung2b|Beethoven|w1": 85.359375,
+    "rung2b|Beethoven|w2": 85.609375,
+    "rung2b|Beethoven|w4": 85.859375,
+    "rung2b|Chopin|w1": 87.515625,
+    "rung2b|Chopin|w2": 88.78125,
+    "rung2b|Chopin|w4": 92.1875
+  },
+  "real_notes": {
+    "raw_test": 99.96448703494927,
+    "recon_test": 101.09892897406989
+  },
+  "judge_name": "A",
+  "judge_real": {
+    "raw_test": {
+      "n": 3548,
+      "accuracy": 0.6059751972942503,
+      "balanced_accuracy": 0.6088664935997965,
+      "recall": {
+        "Schubert": 0.5737963693764798,
+        "Beethoven": 0.5205479452054794,
+        "Chopin": 0.7322551662174304
+      },
+      "confusion": [
+        [
+          727,
+          341,
+          199
+        ],
+        [
+          412,
+          608,
+          148
+        ],
+        [
+          159,
+          139,
+          815
+        ]
+      ],
+      "recall_ci95": {
+        "Schubert": [
+          0.5463830890680285,
+          0.6007634947391115
+        ],
+        "Beethoven": [
+          0.4918766488625046,
+          0.5490845185853825
+        ],
+        "Chopin": [
+          0.7054751825867444,
+          0.7574373736790682
+        ]
+      }
+    },
+    "recon_test": {
+      "n": 3548,
+      "accuracy": 0.6082299887260428,
+      "balanced_accuracy": 0.6108255940682268,
+      "recall": {
+        "Schubert": 0.5832675611681136,
+        "Beethoven": 0.5205479452054794,
+        "Chopin": 0.7286612758310872
+      },
+      "confusion": [
+        [
+          739,
+          335,
+          193
+        ],
+        [
+          412,
+          608,
+          148
+        ],
+        [
+          160,
+          142,
+          811
+        ]
+      ],
+      "recall_ci95": {
+        "Schubert": [
+          0.5559082172067492,
+          0.6101234896558526
+        ],
+        "Beethoven": [
+          0.4918766488625046,
+          0.5490845185853825
+        ],
+        "Chopin": [
+          0.7017846072191544,
+          0.753964892083164
+        ]
+      }
+    }
+  },
+  "gen": {
+    "rung0|Maestro|w1": {
+      "rung": 0,
+      "label": "Maestro",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.28125,
+        "Beethoven": 0.296875,
+        "Chopin": 0.421875
+      }
+    },
+    "rung1|Schubert|w1": {
+      "rung": 1,
+      "label": "Schubert",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.21875,
+        "Chopin": 0.46875
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.005719564855098724,
+      "paired_prob_lift_ci95": [
+        -0.06136425584554672,
+        0.07266359776258469
+      ],
+      "same_seed_pred_agree": 0.765625,
+      "same_seed_note_jaccard": 0.6586760617010357
+    },
+    "rung1|Schubert|w2": {
+      "rung": 1,
+      "label": "Schubert",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.34375,
+        "Beethoven": 0.265625,
+        "Chopin": 0.390625
+      },
+      "judge_acc": 0.34375,
+      "judge_acc_ci95": [
+        0.2392297503546903,
+        0.46596588182379606
+      ],
+      "paired_prob_lift": 0.051679112017154694,
+      "paired_prob_lift_ci95": [
+        -0.032599736005067825,
+        0.14316274225711823
+      ],
+      "same_seed_pred_agree": 0.609375,
+      "same_seed_note_jaccard": 0.48987079053027227
+    },
+    "rung1|Schubert|w4": {
+      "rung": 1,
+      "label": "Schubert",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.359375,
+        "Beethoven": 0.328125,
+        "Chopin": 0.3125
+      },
+      "judge_acc": 0.359375,
+      "judge_acc_ci95": [
+        0.2528823053221461,
+        0.48179376363849163
+      ],
+      "paired_prob_lift": 0.08603325486183167,
+      "paired_prob_lift_ci95": [
+        -0.024221349507570267,
+        0.2011544555425644
+      ],
+      "same_seed_pred_agree": 0.46875,
+      "same_seed_note_jaccard": 0.33090643743900866
+    },
+    "rung1|Beethoven|w1": {
+      "rung": 1,
+      "label": "Beethoven",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.28125,
+        "Beethoven": 0.296875,
+        "Chopin": 0.421875
+      },
+      "judge_acc": 0.296875,
+      "judge_acc_ci95": [
+        0.19904999589075245,
+        0.4177043259412798
+      ],
+      "paired_prob_lift": 0.03693831339478493,
+      "paired_prob_lift_ci95": [
+        -0.038775891065597534,
+        0.11232086271047592
+      ],
+      "same_seed_pred_agree": 0.71875,
+      "same_seed_note_jaccard": 0.6572432548351789
+    },
+    "rung1|Beethoven|w2": {
+      "rung": 1,
+      "label": "Beethoven",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.203125,
+        "Beethoven": 0.34375,
+        "Chopin": 0.453125
+      },
+      "judge_acc": 0.34375,
+      "judge_acc_ci95": [
+        0.2392297503546903,
+        0.46596588182379606
+      ],
+      "paired_prob_lift": 0.061731934547424316,
+      "paired_prob_lift_ci95": [
+        -0.029155008494853973,
+        0.13821111619472504
+      ],
+      "same_seed_pred_agree": 0.625,
+      "same_seed_note_jaccard": 0.5060015646559073
+    },
+    "rung1|Beethoven|w4": {
+      "rung": 1,
+      "label": "Beethoven",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.28125,
+        "Beethoven": 0.3125,
+        "Chopin": 0.40625
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.0540158711373806,
+      "paired_prob_lift_ci95": [
+        -0.03505440801382065,
+        0.15211205184459686
+      ],
+      "same_seed_pred_agree": 0.53125,
+      "same_seed_note_jaccard": 0.3346257629037649
+    },
+    "rung1|Chopin|w1": {
+      "rung": 1,
+      "label": "Chopin",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.296875,
+        "Beethoven": 0.203125,
+        "Chopin": 0.5
+      },
+      "judge_acc": 0.5,
+      "judge_acc_ci95": [
+        0.38101888493214947,
+        0.6189811150678505
+      ],
+      "paired_prob_lift": 0.06156843900680542,
+      "paired_prob_lift_ci95": [
+        -0.009798877872526646,
+        0.14342807233333588
+      ],
+      "same_seed_pred_agree": 0.71875,
+      "same_seed_note_jaccard": 0.7087892053324123
+    },
+    "rung1|Chopin|w2": {
+      "rung": 1,
+      "label": "Chopin",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.25,
+        "Chopin": 0.484375
+      },
+      "judge_acc": 0.484375,
+      "judge_acc_ci95": [
+        0.36633348565783896,
+        0.6041860775600096
+      ],
+      "paired_prob_lift": 0.039307259023189545,
+      "paired_prob_lift_ci95": [
+        -0.04319019615650177,
+        0.12603047490119934
+      ],
+      "same_seed_pred_agree": 0.703125,
+      "same_seed_note_jaccard": 0.5622801419438874
+    },
+    "rung1|Chopin|w4": {
+      "rung": 1,
+      "label": "Chopin",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.265625,
+        "Chopin": 0.46875
+      },
+      "judge_acc": 0.46875,
+      "judge_acc_ci95": [
+        0.3517578764404486,
+        0.5892812499952487
+      ],
+      "paired_prob_lift": 0.06644564867019653,
+      "paired_prob_lift_ci95": [
+        -0.02587110921740532,
+        0.1645226925611496
+      ],
+      "same_seed_pred_agree": 0.59375,
+      "same_seed_note_jaccard": 0.41540227671239804
+    },
+    "rung1b|Schubert|w1": {
+      "rung": 11,
+      "label": "Schubert",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.28125,
+        "Chopin": 0.40625
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.005027412436902523,
+      "paired_prob_lift_ci95": [
+        -0.04165593907237053,
+        0.057664137333631516
+      ],
+      "same_seed_pred_agree": 0.90625,
+      "same_seed_note_jaccard": 0.8504952869867171
+    },
+    "rung1b|Schubert|w2": {
+      "rung": 11,
+      "label": "Schubert",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.375,
+        "Beethoven": 0.234375,
+        "Chopin": 0.390625
+      },
+      "judge_acc": 0.375,
+      "judge_acc_ci95": [
+        0.2666580388810532,
+        0.4974984668617358
+      ],
+      "paired_prob_lift": 0.059807565063238144,
+      "paired_prob_lift_ci95": [
+        -0.010427664965391159,
+        0.1315000057220459
+      ],
+      "same_seed_pred_agree": 0.734375,
+      "same_seed_note_jaccard": 0.7561856255048847
+    },
+    "rung1b|Schubert|w4": {
+      "rung": 11,
+      "label": "Schubert",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.328125,
+        "Chopin": 0.359375
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.014404799789190292,
+      "paired_prob_lift_ci95": [
+        -0.055055636912584305,
+        0.0889490619301796
+      ],
+      "same_seed_pred_agree": 0.765625,
+      "same_seed_note_jaccard": 0.6007653704642058
+    },
+    "rung1b|Beethoven|w1": {
+      "rung": 11,
+      "label": "Beethoven",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.25,
+        "Beethoven": 0.328125,
+        "Chopin": 0.421875
+      },
+      "judge_acc": 0.328125,
+      "judge_acc_ci95": [
+        0.2257039576708776,
+        0.45001123772545737
+      ],
+      "paired_prob_lift": 0.0331115648150444,
+      "paired_prob_lift_ci95": [
+        -0.005628455895930529,
+        0.07679720222949982
+      ],
+      "same_seed_pred_agree": 0.90625,
+      "same_seed_note_jaccard": 0.8523280290673289
+    },
+    "rung1b|Beethoven|w2": {
+      "rung": 11,
+      "label": "Beethoven",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.359375,
+        "Beethoven": 0.265625,
+        "Chopin": 0.375
+      },
+      "judge_acc": 0.265625,
+      "judge_acc_ci95": [
+        0.17296238569537764,
+        0.38483106257235195
+      ],
+      "paired_prob_lift": 0.013211458921432495,
+      "paired_prob_lift_ci95": [
+        -0.0363420695066452,
+        0.06497645378112793
+      ],
+      "same_seed_pred_agree": 0.796875,
+      "same_seed_note_jaccard": 0.7594960166548044
+    },
+    "rung1b|Beethoven|w4": {
+      "rung": 11,
+      "label": "Beethoven",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.296875,
+        "Beethoven": 0.296875,
+        "Chopin": 0.40625
+      },
+      "judge_acc": 0.296875,
+      "judge_acc_ci95": [
+        0.19904999589075245,
+        0.4177043259412798
+      ],
+      "paired_prob_lift": 0.012218100018799305,
+      "paired_prob_lift_ci95": [
+        -0.05932217836380005,
+        0.08525494486093521
+      ],
+      "same_seed_pred_agree": 0.78125,
+      "same_seed_note_jaccard": 0.6114397646618239
+    },
+    "rung1b|Chopin|w1": {
+      "rung": 11,
+      "label": "Chopin",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.28125,
+        "Beethoven": 0.296875,
+        "Chopin": 0.421875
+      },
+      "judge_acc": 0.421875,
+      "judge_acc_ci95": [
+        0.3086959366145158,
+        0.5439018794747275
+      ],
+      "paired_prob_lift": 0.0019214767962694168,
+      "paired_prob_lift_ci95": [
+        -0.0391460657119751,
+        0.0448470301926136
+      ],
+      "same_seed_pred_agree": 0.890625,
+      "same_seed_note_jaccard": 0.8554994096514179
+    },
+    "rung1b|Chopin|w2": {
+      "rung": 11,
+      "label": "Chopin",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.375,
+        "Beethoven": 0.25,
+        "Chopin": 0.375
+      },
+      "judge_acc": 0.375,
+      "judge_acc_ci95": [
+        0.2666580388810532,
+        0.4974984668617358
+      ],
+      "paired_prob_lift": -0.03576347976922989,
+      "paired_prob_lift_ci95": [
+        -0.09874054044485092,
+        0.02672496996819973
+      ],
+      "same_seed_pred_agree": 0.8125,
+      "same_seed_note_jaccard": 0.7723582393063091
+    },
+    "rung1b|Chopin|w4": {
+      "rung": 11,
+      "label": "Chopin",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.28125,
+        "Beethoven": 0.296875,
+        "Chopin": 0.421875
+      },
+      "judge_acc": 0.421875,
+      "judge_acc_ci95": [
+        0.3086959366145158,
+        0.5439018794747275
+      ],
+      "paired_prob_lift": -0.0026701875030994415,
+      "paired_prob_lift_ci95": [
+        -0.09997659921646118,
+        0.09060652554035187
+      ],
+      "same_seed_pred_agree": 0.734375,
+      "same_seed_note_jaccard": 0.6154326914431512
+    },
+    "rung2|Schubert|w1": {
+      "rung": 2,
+      "label": "Schubert",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.21875,
+        "Chopin": 0.46875
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.040997475385665894,
+      "paired_prob_lift_ci95": [
+        -0.059703681617975235,
+        0.14303462207317352
+      ],
+      "same_seed_pred_agree": 0.609375,
+      "same_seed_note_jaccard": 0.4448579150668137
+    },
+    "rung2|Schubert|w2": {
+      "rung": 2,
+      "label": "Schubert",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.328125,
+        "Beethoven": 0.3125,
+        "Chopin": 0.359375
+      },
+      "judge_acc": 0.328125,
+      "judge_acc_ci95": [
+        0.2257039576708776,
+        0.45001123772545737
+      ],
+      "paired_prob_lift": 0.033324889838695526,
+      "paired_prob_lift_ci95": [
+        -0.06353539228439331,
+        0.13871142268180847
+      ],
+      "same_seed_pred_agree": 0.609375,
+      "same_seed_note_jaccard": 0.4124868660159202
+    },
+    "rung2|Schubert|w4": {
+      "rung": 2,
+      "label": "Schubert",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.328125,
+        "Beethoven": 0.328125,
+        "Chopin": 0.34375
+      },
+      "judge_acc": 0.328125,
+      "judge_acc_ci95": [
+        0.2257039576708776,
+        0.45001123772545737
+      ],
+      "paired_prob_lift": 0.05606285110116005,
+      "paired_prob_lift_ci95": [
+        -0.051241640001535416,
+        0.16282570362091064
+      ],
+      "same_seed_pred_agree": 0.578125,
+      "same_seed_note_jaccard": 0.3452937812829338
+    },
+    "rung2|Beethoven|w1": {
+      "rung": 2,
+      "label": "Beethoven",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.28125,
+        "Beethoven": 0.3125,
+        "Chopin": 0.40625
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.023902397602796555,
+      "paired_prob_lift_ci95": [
+        -0.05799485370516777,
+        0.1079692617058754
+      ],
+      "same_seed_pred_agree": 0.6875,
+      "same_seed_note_jaccard": 0.457190882542741
+    },
+    "rung2|Beethoven|w2": {
+      "rung": 2,
+      "label": "Beethoven",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.359375,
+        "Chopin": 0.375
+      },
+      "judge_acc": 0.359375,
+      "judge_acc_ci95": [
+        0.2528823053221461,
+        0.48179376363849163
+      ],
+      "paired_prob_lift": 0.053426340222358704,
+      "paired_prob_lift_ci95": [
+        -0.04591267555952072,
+        0.1430077999830246
+      ],
+      "same_seed_pred_agree": 0.609375,
+      "same_seed_note_jaccard": 0.4287178022374497
+    },
+    "rung2|Beethoven|w4": {
+      "rung": 2,
+      "label": "Beethoven",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.296875,
+        "Beethoven": 0.40625,
+        "Chopin": 0.296875
+      },
+      "judge_acc": 0.40625,
+      "judge_acc_ci95": [
+        0.29456724435258885,
+        0.528550134954503
+      ],
+      "paired_prob_lift": 0.09659893810749054,
+      "paired_prob_lift_ci95": [
+        -0.008659162558615208,
+        0.19417810440063477
+      ],
+      "same_seed_pred_agree": 0.53125,
+      "same_seed_note_jaccard": 0.3480823973778442
+    },
+    "rung2|Chopin|w1": {
+      "rung": 2,
+      "label": "Chopin",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.359375,
+        "Beethoven": 0.25,
+        "Chopin": 0.390625
+      },
+      "judge_acc": 0.390625,
+      "judge_acc_ci95": [
+        0.28055388546896454,
+        0.5130830570559759
+      ],
+      "paired_prob_lift": -0.017786867916584015,
+      "paired_prob_lift_ci95": [
+        -0.10677466541528702,
+        0.07330454885959625
+      ],
+      "same_seed_pred_agree": 0.609375,
+      "same_seed_note_jaccard": 0.4200971554101137
+    },
+    "rung2|Chopin|w2": {
+      "rung": 2,
+      "label": "Chopin",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.234375,
+        "Beethoven": 0.328125,
+        "Chopin": 0.4375
+      },
+      "judge_acc": 0.4375,
+      "judge_acc_ci95": [
+        0.32293817065427327,
+        0.5591400822171212
+      ],
+      "paired_prob_lift": 0.011898461729288101,
+      "paired_prob_lift_ci95": [
+        -0.08418640494346619,
+        0.11344753950834274
+      ],
+      "same_seed_pred_agree": 0.5625,
+      "same_seed_note_jaccard": 0.39396804804564534
+    },
+    "rung2|Chopin|w4": {
+      "rung": 2,
+      "label": "Chopin",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.28125,
+        "Chopin": 0.40625
+      },
+      "judge_acc": 0.40625,
+      "judge_acc_ci95": [
+        0.29456724435258885,
+        0.528550134954503
+      ],
+      "paired_prob_lift": -0.014873377978801727,
+      "paired_prob_lift_ci95": [
+        -0.1251845359802246,
+        0.09382649511098862
+      ],
+      "same_seed_pred_agree": 0.5625,
+      "same_seed_note_jaccard": 0.32387393149079147
+    },
+    "rung2b|Schubert|w1": {
+      "rung": 12,
+      "label": "Schubert",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.25,
+        "Chopin": 0.4375
+      },
+      "judge_acc": 0.3125,
+      "judge_acc_ci95": [
+        0.21230909502265743,
+        0.43392566359152623
+      ],
+      "paired_prob_lift": 0.036698147654533386,
+      "paired_prob_lift_ci95": [
+        -0.05113551393151283,
+        0.12576894462108612
+      ],
+      "same_seed_pred_agree": 0.65625,
+      "same_seed_note_jaccard": 0.5299431918838703
+    },
+    "rung2b|Schubert|w2": {
+      "rung": 12,
+      "label": "Schubert",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.359375,
+        "Chopin": 0.375
+      },
+      "judge_acc": 0.265625,
+      "judge_acc_ci95": [
+        0.17296238569537764,
+        0.38483106257235195
+      ],
+      "paired_prob_lift": 0.003623703494668007,
+      "paired_prob_lift_ci95": [
+        -0.08055488765239716,
+        0.08681595325469971
+      ],
+      "same_seed_pred_agree": 0.703125,
+      "same_seed_note_jaccard": 0.5213676197423539
+    },
+    "rung2b|Schubert|w4": {
+      "rung": 12,
+      "label": "Schubert",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.265625,
+        "Chopin": 0.46875
+      },
+      "judge_acc": 0.265625,
+      "judge_acc_ci95": [
+        0.17296238569537764,
+        0.38483106257235195
+      ],
+      "paired_prob_lift": -0.009637946262955666,
+      "paired_prob_lift_ci95": [
+        -0.08740400522947311,
+        0.07697140425443649
+      ],
+      "same_seed_pred_agree": 0.71875,
+      "same_seed_note_jaccard": 0.4939611791217703
+    },
+    "rung2b|Beethoven|w1": {
+      "rung": 12,
+      "label": "Beethoven",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.265625,
+        "Chopin": 0.421875
+      },
+      "judge_acc": 0.265625,
+      "judge_acc_ci95": [
+        0.17296238569537764,
+        0.38483106257235195
+      ],
+      "paired_prob_lift": -0.03104339726269245,
+      "paired_prob_lift_ci95": [
+        -0.12070869654417038,
+        0.058587998151779175
+      ],
+      "same_seed_pred_agree": 0.65625,
+      "same_seed_note_jaccard": 0.5365756214810768
+    },
+    "rung2b|Beethoven|w2": {
+      "rung": 12,
+      "label": "Beethoven",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.34375,
+        "Beethoven": 0.265625,
+        "Chopin": 0.390625
+      },
+      "judge_acc": 0.265625,
+      "judge_acc_ci95": [
+        0.17296238569537764,
+        0.38483106257235195
+      ],
+      "paired_prob_lift": -0.0390135757625103,
+      "paired_prob_lift_ci95": [
+        -0.1358226239681244,
+        0.054217055439949036
+      ],
+      "same_seed_pred_agree": 0.65625,
+      "same_seed_note_jaccard": 0.5313411923634772
+    },
+    "rung2b|Beethoven|w4": {
+      "rung": 12,
+      "label": "Beethoven",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.375,
+        "Beethoven": 0.234375,
+        "Chopin": 0.390625
+      },
+      "judge_acc": 0.234375,
+      "judge_acc_ci95": [
+        0.1474976721963502,
+        0.35133490250707655
+      ],
+      "paired_prob_lift": -0.041786640882492065,
+      "paired_prob_lift_ci95": [
+        -0.13682407140731812,
+        0.04869324713945389
+      ],
+      "same_seed_pred_agree": 0.65625,
+      "same_seed_note_jaccard": 0.5234587540427484
+    },
+    "rung2b|Chopin|w1": {
+      "rung": 12,
+      "label": "Chopin",
+      "w": 1.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.3125,
+        "Beethoven": 0.25,
+        "Chopin": 0.4375
+      },
+      "judge_acc": 0.4375,
+      "judge_acc_ci95": [
+        0.32293817065427327,
+        0.5591400822171212
+      ],
+      "paired_prob_lift": -0.0025875046849250793,
+      "paired_prob_lift_ci95": [
+        -0.08004789799451828,
+        0.0755445584654808
+      ],
+      "same_seed_pred_agree": 0.6875,
+      "same_seed_note_jaccard": 0.5305007817670473
+    },
+    "rung2b|Chopin|w2": {
+      "rung": 12,
+      "label": "Chopin",
+      "w": 2.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.328125,
+        "Chopin": 0.40625
+      },
+      "judge_acc": 0.40625,
+      "judge_acc_ci95": [
+        0.29456724435258885,
+        0.528550134954503
+      ],
+      "paired_prob_lift": -0.03891035169363022,
+      "paired_prob_lift_ci95": [
+        -0.12973320484161377,
+        0.047816794365644455
+      ],
+      "same_seed_pred_agree": 0.6875,
+      "same_seed_note_jaccard": 0.5099540993539498
+    },
+    "rung2b|Chopin|w4": {
+      "rung": 12,
+      "label": "Chopin",
+      "w": 4.0,
+      "n": 64,
+      "pred_mix": {
+        "Schubert": 0.265625,
+        "Beethoven": 0.34375,
+        "Chopin": 0.390625
+      },
+      "judge_acc": 0.390625,
+      "judge_acc_ci95": [
+        0.28055388546896454,
+        0.5130830570559759
+      ],
+      "paired_prob_lift": -0.03454273194074631,
+      "paired_prob_lift_ci95": [
+        -0.12374532222747803,
+        0.049188777804374695
+      ],
+      "same_seed_pred_agree": 0.6875,
+      "same_seed_note_jaccard": 0.47728924546847185
+    }
+  },
+  "fd": {
+    "music": {
+      "pca_explained": 0.721313927523136,
+      "rows": {
+        "real train Schubert (n=64, mean of 20)": {
+          "Schubert": 4.57567950094802,
+          "Beethoven": 6.103927133827493,
+          "Chopin": 6.891669669328559
+        },
+        "real train Beethoven (n=64, mean of 20)": {
+          "Schubert": 6.491979463373123,
+          "Beethoven": 4.907167556216121,
+          "Chopin": 8.90834433656008
+        },
+        "real train Chopin (n=64, mean of 20)": {
+          "Schubert": 5.411571140748476,
+          "Beethoven": 6.302960825944419,
+          "Chopin": 4.822150948838957
+        },
+        "rung0 Maestro w1": {
+          "Schubert": 5.9233399822942445,
+          "Beethoven": 4.552112281988521,
+          "Chopin": 5.454561226381131
+        },
+        "rung1 Schubert w1": {
+          "Schubert": 6.0220749875496224,
+          "Beethoven": 4.85550626729227,
+          "Chopin": 5.254008566566128
+        },
+        "rung1 Schubert w2": {
+          "Schubert": 5.9949951295656305,
+          "Beethoven": 4.9026555092173965,
+          "Chopin": 5.324684873505198
+        },
+        "rung1 Schubert w4": {
+          "Schubert": 6.325882092117169,
+          "Beethoven": 5.416700496669563,
+          "Chopin": 6.0711647408548615
+        },
+        "rung1 Beethoven w1": {
+          "Schubert": 6.043201181699104,
+          "Beethoven": 4.565509338992641,
+          "Chopin": 5.565850152985966
+        },
+        "rung1 Beethoven w2": {
+          "Schubert": 5.875534727758364,
+          "Beethoven": 4.549394370610912,
+          "Chopin": 5.410798250770931
+        },
+        "rung1 Beethoven w4": {
+          "Schubert": 6.58054284239963,
+          "Beethoven": 5.083043252382261,
+          "Chopin": 6.541761958120034
+        },
+        "rung1 Chopin w1": {
+          "Schubert": 5.808127955802327,
+          "Beethoven": 4.897169067671221,
+          "Chopin": 5.1542815846955605
+        },
+        "rung1 Chopin w2": {
+          "Schubert": 6.0584440644233055,
+          "Beethoven": 5.17304626162268,
+          "Chopin": 5.091949712828509
+        },
+        "rung1 Chopin w4": {
+          "Schubert": 6.129027473131821,
+          "Beethoven": 5.189167338028028,
+          "Chopin": 5.522036531322897
+        },
+        "rung1b Schubert w1": {
+          "Schubert": 5.854682889281314,
+          "Beethoven": 4.506866907877011,
+          "Chopin": 5.164865159440637
+        },
+        "rung1b Schubert w2": {
+          "Schubert": 6.108478816225954,
+          "Beethoven": 4.801493473089863,
+          "Chopin": 5.193358454434062
+        },
+        "rung1b Schubert w4": {
+          "Schubert": 6.313821123138403,
+          "Beethoven": 4.497041133798184,
+          "Chopin": 5.403197769290706
+        },
+        "rung1b Beethoven w1": {
+          "Schubert": 5.8231147162945405,
+          "Beethoven": 4.487704369858918,
+          "Chopin": 5.17349744516612
+        },
+        "rung1b Beethoven w2": {
+          "Schubert": 6.151846476817937,
+          "Beethoven": 4.753368250168229,
+          "Chopin": 5.36314507956849
+        },
+        "rung1b Beethoven w4": {
+          "Schubert": 6.003633859883742,
+          "Beethoven": 4.512195073982106,
+          "Chopin": 5.242493723542999
+        },
+        "rung1b Chopin w1": {
+          "Schubert": 5.885223296842753,
+          "Beethoven": 4.54683107255363,
+          "Chopin": 5.362909134149838
+        },
+        "rung1b Chopin w2": {
+          "Schubert": 6.062374857732863,
+          "Beethoven": 4.899819694972315,
+          "Chopin": 5.200867481539234
+        },
+        "rung1b Chopin w4": {
+          "Schubert": 6.190238211374933,
+          "Beethoven": 4.865995654854373,
+          "Chopin": 5.538919061911116
+        },
+        "rung2 Schubert w1": {
+          "Schubert": 5.4414418260655,
+          "Beethoven": 3.9025916603688344,
+          "Chopin": 5.739140166583667
+        },
+        "rung2 Schubert w2": {
+          "Schubert": 5.010835179579971,
+          "Beethoven": 3.4502070728459984,
+          "Chopin": 5.806325723441027
+        },
+        "rung2 Schubert w4": {
+          "Schubert": 5.126774297201443,
+          "Beethoven": 3.4627145570342464,
+          "Chopin": 6.388815204177277
+        },
+        "rung2 Beethoven w1": {
+          "Schubert": 5.156184768537344,
+          "Beethoven": 3.653668782504404,
+          "Chopin": 5.359717365309628
+        },
+        "rung2 Beethoven w2": {
+          "Schubert": 5.222544311110383,
+          "Beethoven": 3.711976120868542,
+          "Chopin": 5.663953641163403
+        },
+        "rung2 Beethoven w4": {
+          "Schubert": 5.68203769403825,
+          "Beethoven": 3.8119355373122445,
+          "Chopin": 5.867060792998494
+        },
+        "rung2 Chopin w1": {
+          "Schubert": 5.321904934462502,
+          "Beethoven": 3.698359035451439,
+          "Chopin": 5.606699183496758
+        },
+        "rung2 Chopin w2": {
+          "Schubert": 5.691676329579536,
+          "Beethoven": 3.848372323077818,
+          "Chopin": 5.623700255446664
+        },
+        "rung2 Chopin w4": {
+          "Schubert": 6.005676465652151,
+          "Beethoven": 3.970608488038593,
+          "Chopin": 6.080112590465738
+        },
+        "rung2b Schubert w1": {
+          "Schubert": 4.916416880013614,
+          "Beethoven": 3.4652089051328616,
+          "Chopin": 5.054005228211295
+        },
+        "rung2b Schubert w2": {
+          "Schubert": 5.116766908747479,
+          "Beethoven": 3.6126639667671583,
+          "Chopin": 5.232902162221976
+        },
+        "rung2b Schubert w4": {
+          "Schubert": 5.0749349981449186,
+          "Beethoven": 3.693620881954601,
+          "Chopin": 5.205442954127776
+        },
+        "rung2b Beethoven w1": {
+          "Schubert": 5.020919851492849,
+          "Beethoven": 3.509942658101579,
+          "Chopin": 5.172956010562515
+        },
+        "rung2b Beethoven w2": {
+          "Schubert": 5.083457755635706,
+          "Beethoven": 3.4660819227887316,
+          "Chopin": 5.232395985682906
+        },
+        "rung2b Beethoven w4": {
+          "Schubert": 5.281365699897286,
+          "Beethoven": 3.5769241854223566,
+          "Chopin": 5.273033181699361
+        },
+        "rung2b Chopin w1": {
+          "Schubert": 5.105859129666015,
+          "Beethoven": 3.5072582862039354,
+          "Chopin": 5.245914385994347
+        },
+        "rung2b Chopin w2": {
+          "Schubert": 5.248178253101926,
+          "Beethoven": 3.643951072548333,
+          "Chopin": 5.302221105309016
+        },
+        "rung2b Chopin w4": {
+          "Schubert": 5.453409477376518,
+          "Beethoven": 3.634209991951252,
+          "Chopin": 5.203908400748851
+        }
+      }
+    },
+    "judge": {
+      "pca_explained": 0.9076216220855713,
+      "rows": {
+        "real train Schubert (n=64, mean of 20)": {
+          "Schubert": 26.616498206548037,
+          "Beethoven": 53.145607773825915,
+          "Chopin": 102.88598352161145
+        },
+        "real train Beethoven (n=64, mean of 20)": {
+          "Schubert": 84.60451311520788,
+          "Beethoven": 40.79325303190576,
+          "Chopin": 152.47060656385574
+        },
+        "real train Chopin (n=64, mean of 20)": {
+          "Schubert": 131.16836601219745,
+          "Beethoven": 160.13145138717604,
+          "Chopin": 35.027908674022704
+        },
+        "rung0 Maestro w1": {
+          "Schubert": 23.249908796666034,
+          "Beethoven": 30.695713743402493,
+          "Chopin": 18.950258274250473
+        },
+        "rung1 Schubert w1": {
+          "Schubert": 21.487037211850385,
+          "Beethoven": 28.399260999205183,
+          "Chopin": 21.014729757955863
+        },
+        "rung1 Schubert w2": {
+          "Schubert": 21.402772895977037,
+          "Beethoven": 27.042655796157604,
+          "Chopin": 23.46487831410863
+        },
+        "rung1 Schubert w4": {
+          "Schubert": 18.0598673994281,
+          "Beethoven": 23.66689828750492,
+          "Chopin": 34.023786649428914
+        },
+        "rung1 Beethoven w1": {
+          "Schubert": 20.19773792198957,
+          "Beethoven": 26.430931657932533,
+          "Chopin": 20.52471610485759
+        },
+        "rung1 Beethoven w2": {
+          "Schubert": 24.004254642722564,
+          "Beethoven": 28.611208522760755,
+          "Chopin": 23.10728121755905
+        },
+        "rung1 Beethoven w4": {
+          "Schubert": 26.123889243642765,
+          "Beethoven": 30.912682083326793,
+          "Chopin": 28.79694945529019
+        },
+        "rung1 Chopin w1": {
+          "Schubert": 26.889810244413923,
+          "Beethoven": 36.670357627119316,
+          "Chopin": 14.042849658449356
+        },
+        "rung1 Chopin w2": {
+          "Schubert": 25.089661254892775,
+          "Beethoven": 32.82369242383622,
+          "Chopin": 16.379824669372837
+        },
+        "rung1 Chopin w4": {
+          "Schubert": 29.417382951187086,
+          "Beethoven": 39.65161926308659,
+          "Chopin": 14.574999123034374
+        },
+        "rung1b Schubert w1": {
+          "Schubert": 22.359070003027767,
+          "Beethoven": 29.675614578789933,
+          "Chopin": 19.518004928582116
+        },
+        "rung1b Schubert w2": {
+          "Schubert": 21.205933199565905,
+          "Beethoven": 28.70257534742865,
+          "Chopin": 20.71927494565894
+        },
+        "rung1b Schubert w4": {
+          "Schubert": 21.852561281796383,
+          "Beethoven": 28.560099509120747,
+          "Chopin": 21.35710315351612
+        },
+        "rung1b Beethoven w1": {
+          "Schubert": 21.745159656280244,
+          "Beethoven": 29.52470043979737,
+          "Chopin": 19.187765624415846
+        },
+        "rung1b Beethoven w2": {
+          "Schubert": 21.814028228654266,
+          "Beethoven": 29.264119794088572,
+          "Chopin": 20.817018686404367
+        },
+        "rung1b Beethoven w4": {
+          "Schubert": 23.322003920751733,
+          "Beethoven": 31.477460351699634,
+          "Chopin": 19.68221096422039
+        },
+        "rung1b Chopin w1": {
+          "Schubert": 22.33044153665604,
+          "Beethoven": 29.251140571284708,
+          "Chopin": 18.991923306691646
+        },
+        "rung1b Chopin w2": {
+          "Schubert": 22.570749444081528,
+          "Beethoven": 30.643740561479532,
+          "Chopin": 19.2446376711801
+        },
+        "rung1b Chopin w4": {
+          "Schubert": 23.39736447362086,
+          "Beethoven": 31.030330178446675,
+          "Chopin": 18.433032294440153
+        },
+        "rung2 Schubert w1": {
+          "Schubert": 20.289814988322135,
+          "Beethoven": 29.322589162010736,
+          "Chopin": 18.847158916340533
+        },
+        "rung2 Schubert w2": {
+          "Schubert": 17.97115801080166,
+          "Beethoven": 23.648189265008142,
+          "Chopin": 22.796338126161984
+        },
+        "rung2 Schubert w4": {
+          "Schubert": 15.659532414856237,
+          "Beethoven": 18.984493357781616,
+          "Chopin": 26.55400988099617
+        },
+        "rung2 Beethoven w1": {
+          "Schubert": 19.26767250207554,
+          "Beethoven": 25.872815631012443,
+          "Chopin": 19.663043699757708
+        },
+        "rung2 Beethoven w2": {
+          "Schubert": 19.43730247020953,
+          "Beethoven": 24.308159141352647,
+          "Chopin": 19.99932004368729
+        },
+        "rung2 Beethoven w4": {
+          "Schubert": 16.47150014117426,
+          "Beethoven": 20.045773282171368,
+          "Chopin": 24.556514940043243
+        },
+        "rung2 Chopin w1": {
+          "Schubert": 24.684576898440497,
+          "Beethoven": 35.06481527845036,
+          "Chopin": 15.006290177574186
+        },
+        "rung2 Chopin w2": {
+          "Schubert": 26.48574787154837,
+          "Beethoven": 34.97359754931589,
+          "Chopin": 13.211060809140747
+        },
+        "rung2 Chopin w4": {
+          "Schubert": 27.829661896745606,
+          "Beethoven": 35.499721695087345,
+          "Chopin": 13.17476255571981
+        },
+        "rung2b Schubert w1": {
+          "Schubert": 22.437271078469152,
+          "Beethoven": 31.23696289462488,
+          "Chopin": 17.132280449379593
+        },
+        "rung2b Schubert w2": {
+          "Schubert": 20.907209284456385,
+          "Beethoven": 29.241321740533195,
+          "Chopin": 17.313662113517196
+        },
+        "rung2b Schubert w4": {
+          "Schubert": 22.751190810184042,
+          "Beethoven": 31.576438151078335,
+          "Chopin": 14.941442783197502
+        },
+        "rung2b Beethoven w1": {
+          "Schubert": 22.33573416156655,
+          "Beethoven": 31.20845399777803,
+          "Chopin": 17.040435356756248
+        },
+        "rung2b Beethoven w2": {
+          "Schubert": 22.918289009355902,
+          "Beethoven": 31.99947709758454,
+          "Chopin": 16.258302657020593
+        },
+        "rung2b Beethoven w4": {
+          "Schubert": 22.6285747974989,
+          "Beethoven": 31.849737420398107,
+          "Chopin": 17.904201544130103
+        },
+        "rung2b Chopin w1": {
+          "Schubert": 21.94956175173529,
+          "Beethoven": 30.040591554603694,
+          "Chopin": 17.300231584120695
+        },
+        "rung2b Chopin w2": {
+          "Schubert": 21.10951498617999,
+          "Beethoven": 28.470187672858096,
+          "Chopin": 17.720097670613484
+        },
+        "rung2b Chopin w4": {
+          "Schubert": 25.12400513365577,
+          "Beethoven": 31.73337430979145,
+          "Chopin": 15.965756753688723
+        }
+      }
+    }
+  },
+  "dc": {
+    "rung0_positive_control": {
+      "rung": 0,
+      "labels": [
+        "Maestro",
+        "Muscore",
+        "Pop"
+      ],
+      "n": 300,
+      "pairs": 12,
+      "seconds": 1547.6,
+      "pred_counts": {
+        "Maestro": 298,
+        "Muscore": 0,
+        "Pop": 2
+      },
+      "gap_Maestro_minus_Muscore": -0.0021627049427479506,
+      "gap_Maestro_minus_Muscore_ci95": [
+        -0.0022496781311929226,
+        -0.00207500415854156
+      ],
+      "gap_Maestro_minus_Pop": -0.001681207213550806,
+      "gap_Maestro_minus_Pop_ci95": [
+        -0.0017580747371539474,
+        -0.0016096113249659538
+      ]
+    },
+    "rung1_rows": {
+      "rung": 1,
+      "labels": [
+        "Schubert",
+        "Beethoven",
+        "Chopin",
+        "Maestro"
+      ],
+      "n": 300,
+      "pairs": 12,
+      "seconds": 961.9,
+      "accuracy": 0.37,
+      "balanced_accuracy": 0.36999999999999994,
+      "recall": {
+        "Schubert": 0.38,
+        "Beethoven": 0.29,
+        "Chopin": 0.44
+      },
+      "confusion": [
+        [
+          38,
+          26,
+          36
+        ],
+        [
+          27,
+          29,
+          44
+        ],
+        [
+          30,
+          26,
+          44
+        ]
+      ],
+      "balanced_accuracy_ci95": [
+        0.3135323087249137,
+        0.4232571623054223
+      ],
+      "gap_true_minus_other": -4.387651642900892e-06,
+      "gap_true_minus_other_ci95": [
+        -1.2835855159210041e-05,
+        3.2362681849917863e-06
+      ],
+      "gap_by_class": {
+        "Schubert": -1.7486978549641208e-06,
+        "Beethoven": 1.0021281923400238e-05,
+        "Chopin": -2.143553865607828e-05
+      },
+      "gap_true_minus_maestro": 3.819766789092682e-05,
+      "gap_true_minus_maestro_ci95": [
+        3.14063327095937e-05,
+        4.500076101976447e-05
+      ],
+      "gap_by_t_band": {
+        "0-249": -5.652392701449571e-06,
+        "250-499": -4.130575689487159e-06,
+        "500-749": -7.640096555405762e-06,
+        "750-999": -1.5505726480569137e-08
+      }
+    },
+    "rung1b_rows": {
+      "rung": 11,
+      "labels": [
+        "Schubert",
+        "Beethoven",
+        "Chopin",
+        "Maestro"
+      ],
+      "n": 300,
+      "pairs": 12,
+      "seconds": 966.0,
+      "accuracy": 0.36666666666666664,
+      "balanced_accuracy": 0.3666666666666667,
+      "recall": {
+        "Schubert": 0.32,
+        "Beethoven": 0.39,
+        "Chopin": 0.39
+      },
+      "confusion": [
+        [
+          32,
+          29,
+          39
+        ],
+        [
+          28,
+          39,
+          33
+        ],
+        [
+          32,
+          29,
+          39
+        ]
+      ],
+      "balanced_accuracy_ci95": [
+        0.3140870732435047,
+        0.42112130980119766
+      ],
+      "gap_true_minus_other": -6.624854336223507e-07,
+      "gap_true_minus_other_ci95": [
+        -1.3899116311222315e-06,
+        8.068536061500708e-08
+      ],
+      "gap_by_class": {
+        "Schubert": 3.028661126336374e-07,
+        "Beethoven": -9.230896580447734e-07,
+        "Chopin": -1.367232812299335e-06
+      },
+      "gap_true_minus_maestro": -7.410016678477405e-06,
+      "gap_true_minus_maestro_ci95": [
+        -9.157387466984801e-06,
+        -5.721431989513803e-06
+      ],
+      "gap_by_t_band": {
+        "0-249": -1.6750544773458387e-06,
+        "250-499": -2.1323388921246078e-07,
+        "500-749": -7.476461973965343e-07,
+        "750-999": 5.7382143481277126e-09
+      }
+    },
+    "rung2_difffit": {
+      "rung": 2,
+      "labels": [
+        "Schubert",
+        "Beethoven",
+        "Chopin",
+        "Maestro"
+      ],
+      "n": 300,
+      "pairs": 12,
+      "seconds": 996.4,
+      "accuracy": 0.36666666666666664,
+      "balanced_accuracy": 0.36666666666666664,
+      "recall": {
+        "Schubert": 0.32,
+        "Beethoven": 0.36,
+        "Chopin": 0.42
+      },
+      "confusion": [
+        [
+          32,
+          38,
+          30
+        ],
+        [
+          24,
+          36,
+          40
+        ],
+        [
+          30,
+          28,
+          42
+        ]
+      ],
+      "balanced_accuracy_ci95": [
+        0.3133745124594695,
+        0.42025789985200995
+      ],
+      "gap_true_minus_other": -5.627887730952352e-06,
+      "gap_true_minus_other_ci95": [
+        -1.4014497537573334e-05,
+        2.46553577198938e-06
+      ],
+      "gap_by_class": {
+        "Schubert": 4.594800884660799e-06,
+        "Beethoven": 2.637691750351223e-06,
+        "Chopin": -2.4116156055242755e-05
+      },
+      "gap_true_minus_maestro": 4.821447510039434e-05,
+      "gap_true_minus_maestro_ci95": [
+        3.988595199189149e-05,
+        5.683822382707149e-05
+      ],
+      "gap_by_t_band": {
+        "0-249": -3.1971615044312784e-06,
+        "250-499": -6.5505760176165495e-06,
+        "500-749": -1.2623971088032704e-05,
+        "750-999": -4.011234455703061e-09
+      }
+    },
+    "rung2b_difffit": {
+      "rung": 12,
+      "labels": [
+        "Schubert",
+        "Beethoven",
+        "Chopin",
+        "Maestro"
+      ],
+      "n": 300,
+      "pairs": 12,
+      "seconds": 999.2,
+      "accuracy": 0.3333333333333333,
+      "balanced_accuracy": 0.3333333333333333,
+      "recall": {
+        "Schubert": 0.33,
+        "Beethoven": 0.36,
+        "Chopin": 0.31
+      },
+      "confusion": [
+        [
+          33,
+          34,
+          33
+        ],
+        [
+          30,
+          36,
+          34
+        ],
+        [
+          29,
+          40,
+          31
+        ]
+      ],
+      "balanced_accuracy_ci95": [
+        0.2805235950593153,
+        0.38680999064134536
+      ],
+      "gap_true_minus_other": -3.200722744622908e-07,
+      "gap_true_minus_other_ci95": [
+        -1.0844020152944722e-06,
+        4.7673307790319086e-07
+      ],
+      "gap_by_class": {
+        "Schubert": 3.0324792987812543e-07,
+        "Beethoven": -7.764715519442689e-07,
+        "Chopin": -4.869932581641478e-07
+      },
+      "gap_true_minus_maestro": 8.990662081487244e-07,
+      "gap_true_minus_maestro_ci95": [
+        2.2354613804509427e-07,
+        1.6012975265766727e-06
+      ],
+      "gap_by_t_band": {
+        "0-249": 5.816145289827546e-07,
+        "250-499": -5.251250740911928e-07,
+        "500-749": -1.3227421504780068e-06,
+        "750-999": -6.2729110794634835e-09
+      }
+    }
+  },
+  "plots": [
+    "judge_confusion.png",
+    "judge_acc_vs_w.png",
+    "fd_music.png",
+    "fd_judge.png",
+    "dc_gap_by_t.png"
+  ]
+}

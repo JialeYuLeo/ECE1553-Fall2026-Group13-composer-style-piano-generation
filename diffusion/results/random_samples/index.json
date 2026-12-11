@@ -1,0 +1,1337 @@
+{
+ "rule": "first 4 pre-registered seeds of every set",
+ "samples": [
+  {
+   "rung": 0,
+   "label": "Maestro",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 33,
+   "midi": "rung0/r0_Maestro_w1_s1000.mid",
+   "wav": "rung0/r0_Maestro_w1_s1000.wav"
+  },
+  {
+   "rung": 0,
+   "label": "Maestro",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 117,
+   "midi": "rung0/r0_Maestro_w1_s1001.mid",
+   "wav": "rung0/r0_Maestro_w1_s1001.wav"
+  },
+  {
+   "rung": 0,
+   "label": "Maestro",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung0/r0_Maestro_w1_s1002.mid",
+   "wav": "rung0/r0_Maestro_w1_s1002.wav"
+  },
+  {
+   "rung": 0,
+   "label": "Maestro",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 43,
+   "midi": "rung0/r0_Maestro_w1_s1003.mid",
+   "wav": "rung0/r0_Maestro_w1_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 33,
+   "midi": "rung1/r1_Beethoven_w1_s1000.mid",
+   "wav": "rung1/r1_Beethoven_w1_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 97,
+   "midi": "rung1/r1_Beethoven_w1_s1001.mid",
+   "wav": "rung1/r1_Beethoven_w1_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung1/r1_Beethoven_w1_s1002.mid",
+   "wav": "rung1/r1_Beethoven_w1_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 39,
+   "midi": "rung1/r1_Beethoven_w1_s1003.mid",
+   "wav": "rung1/r1_Beethoven_w1_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 31,
+   "midi": "rung1/r1_Beethoven_w2_s1000.mid",
+   "wav": "rung1/r1_Beethoven_w2_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 91,
+   "midi": "rung1/r1_Beethoven_w2_s1001.mid",
+   "wav": "rung1/r1_Beethoven_w2_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 22,
+   "midi": "rung1/r1_Beethoven_w2_s1002.mid",
+   "wav": "rung1/r1_Beethoven_w2_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 35,
+   "midi": "rung1/r1_Beethoven_w2_s1003.mid",
+   "wav": "rung1/r1_Beethoven_w2_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 31,
+   "midi": "rung1/r1_Beethoven_w4_s1000.mid",
+   "wav": "rung1/r1_Beethoven_w4_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 72,
+   "midi": "rung1/r1_Beethoven_w4_s1001.mid",
+   "wav": "rung1/r1_Beethoven_w4_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 19,
+   "midi": "rung1/r1_Beethoven_w4_s1002.mid",
+   "wav": "rung1/r1_Beethoven_w4_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 32,
+   "midi": "rung1/r1_Beethoven_w4_s1003.mid",
+   "wav": "rung1/r1_Beethoven_w4_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 35,
+   "midi": "rung1/r1_Chopin_w1_s1000.mid",
+   "wav": "rung1/r1_Chopin_w1_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 110,
+   "midi": "rung1/r1_Chopin_w1_s1001.mid",
+   "wav": "rung1/r1_Chopin_w1_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 23,
+   "midi": "rung1/r1_Chopin_w1_s1002.mid",
+   "wav": "rung1/r1_Chopin_w1_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 37,
+   "midi": "rung1/r1_Chopin_w1_s1003.mid",
+   "wav": "rung1/r1_Chopin_w1_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 33,
+   "midi": "rung1/r1_Chopin_w2_s1000.mid",
+   "wav": "rung1/r1_Chopin_w2_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 90,
+   "midi": "rung1/r1_Chopin_w2_s1001.mid",
+   "wav": "rung1/r1_Chopin_w2_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 31,
+   "midi": "rung1/r1_Chopin_w2_s1002.mid",
+   "wav": "rung1/r1_Chopin_w2_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 32,
+   "midi": "rung1/r1_Chopin_w2_s1003.mid",
+   "wav": "rung1/r1_Chopin_w2_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 38,
+   "midi": "rung1/r1_Chopin_w4_s1000.mid",
+   "wav": "rung1/r1_Chopin_w4_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 76,
+   "midi": "rung1/r1_Chopin_w4_s1001.mid",
+   "wav": "rung1/r1_Chopin_w4_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 30,
+   "midi": "rung1/r1_Chopin_w4_s1002.mid",
+   "wav": "rung1/r1_Chopin_w4_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 28,
+   "midi": "rung1/r1_Chopin_w4_s1003.mid",
+   "wav": "rung1/r1_Chopin_w4_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 34,
+   "midi": "rung1/r1_Schubert_w1_s1000.mid",
+   "wav": "rung1/r1_Schubert_w1_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 97,
+   "midi": "rung1/r1_Schubert_w1_s1001.mid",
+   "wav": "rung1/r1_Schubert_w1_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 23,
+   "midi": "rung1/r1_Schubert_w1_s1002.mid",
+   "wav": "rung1/r1_Schubert_w1_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 33,
+   "midi": "rung1/r1_Schubert_w1_s1003.mid",
+   "wav": "rung1/r1_Schubert_w1_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 34,
+   "midi": "rung1/r1_Schubert_w2_s1000.mid",
+   "wav": "rung1/r1_Schubert_w2_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 90,
+   "midi": "rung1/r1_Schubert_w2_s1001.mid",
+   "wav": "rung1/r1_Schubert_w2_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 28,
+   "midi": "rung1/r1_Schubert_w2_s1002.mid",
+   "wav": "rung1/r1_Schubert_w2_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 35,
+   "midi": "rung1/r1_Schubert_w2_s1003.mid",
+   "wav": "rung1/r1_Schubert_w2_s1003.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 32,
+   "midi": "rung1/r1_Schubert_w4_s1000.mid",
+   "wav": "rung1/r1_Schubert_w4_s1000.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 61,
+   "midi": "rung1/r1_Schubert_w4_s1001.mid",
+   "wav": "rung1/r1_Schubert_w4_s1001.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 26,
+   "midi": "rung1/r1_Schubert_w4_s1002.mid",
+   "wav": "rung1/r1_Schubert_w4_s1002.wav"
+  },
+  {
+   "rung": 1,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 32,
+   "midi": "rung1/r1_Schubert_w4_s1003.mid",
+   "wav": "rung1/r1_Schubert_w4_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 33,
+   "midi": "rung11/r11_Beethoven_w1_s1000.mid",
+   "wav": "rung11/r11_Beethoven_w1_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 112,
+   "midi": "rung11/r11_Beethoven_w1_s1001.mid",
+   "wav": "rung11/r11_Beethoven_w1_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung11/r11_Beethoven_w1_s1002.mid",
+   "wav": "rung11/r11_Beethoven_w1_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 37,
+   "midi": "rung11/r11_Beethoven_w1_s1003.mid",
+   "wav": "rung11/r11_Beethoven_w1_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 35,
+   "midi": "rung11/r11_Beethoven_w2_s1000.mid",
+   "wav": "rung11/r11_Beethoven_w2_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 99,
+   "midi": "rung11/r11_Beethoven_w2_s1001.mid",
+   "wav": "rung11/r11_Beethoven_w2_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung11/r11_Beethoven_w2_s1002.mid",
+   "wav": "rung11/r11_Beethoven_w2_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 35,
+   "midi": "rung11/r11_Beethoven_w2_s1003.mid",
+   "wav": "rung11/r11_Beethoven_w2_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 34,
+   "midi": "rung11/r11_Beethoven_w4_s1000.mid",
+   "wav": "rung11/r11_Beethoven_w4_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 93,
+   "midi": "rung11/r11_Beethoven_w4_s1001.mid",
+   "wav": "rung11/r11_Beethoven_w4_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 22,
+   "midi": "rung11/r11_Beethoven_w4_s1002.mid",
+   "wav": "rung11/r11_Beethoven_w4_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 31,
+   "midi": "rung11/r11_Beethoven_w4_s1003.mid",
+   "wav": "rung11/r11_Beethoven_w4_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 34,
+   "midi": "rung11/r11_Chopin_w1_s1000.mid",
+   "wav": "rung11/r11_Chopin_w1_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 107,
+   "midi": "rung11/r11_Chopin_w1_s1001.mid",
+   "wav": "rung11/r11_Chopin_w1_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung11/r11_Chopin_w1_s1002.mid",
+   "wav": "rung11/r11_Chopin_w1_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 37,
+   "midi": "rung11/r11_Chopin_w1_s1003.mid",
+   "wav": "rung11/r11_Chopin_w1_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 36,
+   "midi": "rung11/r11_Chopin_w2_s1000.mid",
+   "wav": "rung11/r11_Chopin_w2_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 103,
+   "midi": "rung11/r11_Chopin_w2_s1001.mid",
+   "wav": "rung11/r11_Chopin_w2_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung11/r11_Chopin_w2_s1002.mid",
+   "wav": "rung11/r11_Chopin_w2_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 35,
+   "midi": "rung11/r11_Chopin_w2_s1003.mid",
+   "wav": "rung11/r11_Chopin_w2_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 35,
+   "midi": "rung11/r11_Chopin_w4_s1000.mid",
+   "wav": "rung11/r11_Chopin_w4_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 92,
+   "midi": "rung11/r11_Chopin_w4_s1001.mid",
+   "wav": "rung11/r11_Chopin_w4_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 26,
+   "midi": "rung11/r11_Chopin_w4_s1002.mid",
+   "wav": "rung11/r11_Chopin_w4_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 30,
+   "midi": "rung11/r11_Chopin_w4_s1003.mid",
+   "wav": "rung11/r11_Chopin_w4_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 36,
+   "midi": "rung11/r11_Schubert_w1_s1000.mid",
+   "wav": "rung11/r11_Schubert_w1_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 105,
+   "midi": "rung11/r11_Schubert_w1_s1001.mid",
+   "wav": "rung11/r11_Schubert_w1_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung11/r11_Schubert_w1_s1002.mid",
+   "wav": "rung11/r11_Schubert_w1_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 37,
+   "midi": "rung11/r11_Schubert_w1_s1003.mid",
+   "wav": "rung11/r11_Schubert_w1_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 36,
+   "midi": "rung11/r11_Schubert_w2_s1000.mid",
+   "wav": "rung11/r11_Schubert_w2_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 100,
+   "midi": "rung11/r11_Schubert_w2_s1001.mid",
+   "wav": "rung11/r11_Schubert_w2_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung11/r11_Schubert_w2_s1002.mid",
+   "wav": "rung11/r11_Schubert_w2_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 35,
+   "midi": "rung11/r11_Schubert_w2_s1003.mid",
+   "wav": "rung11/r11_Schubert_w2_s1003.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 35,
+   "midi": "rung11/r11_Schubert_w4_s1000.mid",
+   "wav": "rung11/r11_Schubert_w4_s1000.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 89,
+   "midi": "rung11/r11_Schubert_w4_s1001.mid",
+   "wav": "rung11/r11_Schubert_w4_s1001.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 27,
+   "midi": "rung11/r11_Schubert_w4_s1002.mid",
+   "wav": "rung11/r11_Schubert_w4_s1002.wav"
+  },
+  {
+   "rung": 11,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 26,
+   "midi": "rung11/r11_Schubert_w4_s1003.mid",
+   "wav": "rung11/r11_Schubert_w4_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Beethoven_w1_s1000.mid",
+   "wav": "rung12/r12_Beethoven_w1_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 99,
+   "midi": "rung12/r12_Beethoven_w1_s1001.mid",
+   "wav": "rung12/r12_Beethoven_w1_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 22,
+   "midi": "rung12/r12_Beethoven_w1_s1002.mid",
+   "wav": "rung12/r12_Beethoven_w1_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 52,
+   "midi": "rung12/r12_Beethoven_w1_s1003.mid",
+   "wav": "rung12/r12_Beethoven_w1_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Beethoven_w2_s1000.mid",
+   "wav": "rung12/r12_Beethoven_w2_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 96,
+   "midi": "rung12/r12_Beethoven_w2_s1001.mid",
+   "wav": "rung12/r12_Beethoven_w2_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 22,
+   "midi": "rung12/r12_Beethoven_w2_s1002.mid",
+   "wav": "rung12/r12_Beethoven_w2_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 53,
+   "midi": "rung12/r12_Beethoven_w2_s1003.mid",
+   "wav": "rung12/r12_Beethoven_w2_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Beethoven_w4_s1000.mid",
+   "wav": "rung12/r12_Beethoven_w4_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 98,
+   "midi": "rung12/r12_Beethoven_w4_s1001.mid",
+   "wav": "rung12/r12_Beethoven_w4_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 22,
+   "midi": "rung12/r12_Beethoven_w4_s1002.mid",
+   "wav": "rung12/r12_Beethoven_w4_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 53,
+   "midi": "rung12/r12_Beethoven_w4_s1003.mid",
+   "wav": "rung12/r12_Beethoven_w4_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Chopin_w1_s1000.mid",
+   "wav": "rung12/r12_Chopin_w1_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 98,
+   "midi": "rung12/r12_Chopin_w1_s1001.mid",
+   "wav": "rung12/r12_Chopin_w1_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung12/r12_Chopin_w1_s1002.mid",
+   "wav": "rung12/r12_Chopin_w1_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 53,
+   "midi": "rung12/r12_Chopin_w1_s1003.mid",
+   "wav": "rung12/r12_Chopin_w1_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Chopin_w2_s1000.mid",
+   "wav": "rung12/r12_Chopin_w2_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 96,
+   "midi": "rung12/r12_Chopin_w2_s1001.mid",
+   "wav": "rung12/r12_Chopin_w2_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 23,
+   "midi": "rung12/r12_Chopin_w2_s1002.mid",
+   "wav": "rung12/r12_Chopin_w2_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 53,
+   "midi": "rung12/r12_Chopin_w2_s1003.mid",
+   "wav": "rung12/r12_Chopin_w2_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 51,
+   "midi": "rung12/r12_Chopin_w4_s1000.mid",
+   "wav": "rung12/r12_Chopin_w4_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 105,
+   "midi": "rung12/r12_Chopin_w4_s1001.mid",
+   "wav": "rung12/r12_Chopin_w4_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 25,
+   "midi": "rung12/r12_Chopin_w4_s1002.mid",
+   "wav": "rung12/r12_Chopin_w4_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 61,
+   "midi": "rung12/r12_Chopin_w4_s1003.mid",
+   "wav": "rung12/r12_Chopin_w4_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Schubert_w1_s1000.mid",
+   "wav": "rung12/r12_Schubert_w1_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 97,
+   "midi": "rung12/r12_Schubert_w1_s1001.mid",
+   "wav": "rung12/r12_Schubert_w1_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung12/r12_Schubert_w1_s1002.mid",
+   "wav": "rung12/r12_Schubert_w1_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 53,
+   "midi": "rung12/r12_Schubert_w1_s1003.mid",
+   "wav": "rung12/r12_Schubert_w1_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 44,
+   "midi": "rung12/r12_Schubert_w2_s1000.mid",
+   "wav": "rung12/r12_Schubert_w2_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 96,
+   "midi": "rung12/r12_Schubert_w2_s1001.mid",
+   "wav": "rung12/r12_Schubert_w2_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung12/r12_Schubert_w2_s1002.mid",
+   "wav": "rung12/r12_Schubert_w2_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 52,
+   "midi": "rung12/r12_Schubert_w2_s1003.mid",
+   "wav": "rung12/r12_Schubert_w2_s1003.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 43,
+   "midi": "rung12/r12_Schubert_w4_s1000.mid",
+   "wav": "rung12/r12_Schubert_w4_s1000.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 101,
+   "midi": "rung12/r12_Schubert_w4_s1001.mid",
+   "wav": "rung12/r12_Schubert_w4_s1001.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung12/r12_Schubert_w4_s1002.mid",
+   "wav": "rung12/r12_Schubert_w4_s1002.wav"
+  },
+  {
+   "rung": 12,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 62,
+   "midi": "rung12/r12_Schubert_w4_s1003.mid",
+   "wav": "rung12/r12_Schubert_w4_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 45,
+   "midi": "rung2/r2_Beethoven_w1_s1000.mid",
+   "wav": "rung2/r2_Beethoven_w1_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 108,
+   "midi": "rung2/r2_Beethoven_w1_s1001.mid",
+   "wav": "rung2/r2_Beethoven_w1_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung2/r2_Beethoven_w1_s1002.mid",
+   "wav": "rung2/r2_Beethoven_w1_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 56,
+   "midi": "rung2/r2_Beethoven_w1_s1003.mid",
+   "wav": "rung2/r2_Beethoven_w1_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 52,
+   "midi": "rung2/r2_Beethoven_w2_s1000.mid",
+   "wav": "rung2/r2_Beethoven_w2_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 111,
+   "midi": "rung2/r2_Beethoven_w2_s1001.mid",
+   "wav": "rung2/r2_Beethoven_w2_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung2/r2_Beethoven_w2_s1002.mid",
+   "wav": "rung2/r2_Beethoven_w2_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 57,
+   "midi": "rung2/r2_Beethoven_w2_s1003.mid",
+   "wav": "rung2/r2_Beethoven_w2_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 56,
+   "midi": "rung2/r2_Beethoven_w4_s1000.mid",
+   "wav": "rung2/r2_Beethoven_w4_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 108,
+   "midi": "rung2/r2_Beethoven_w4_s1001.mid",
+   "wav": "rung2/r2_Beethoven_w4_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 21,
+   "midi": "rung2/r2_Beethoven_w4_s1002.mid",
+   "wav": "rung2/r2_Beethoven_w4_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Beethoven",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 68,
+   "midi": "rung2/r2_Beethoven_w4_s1003.mid",
+   "wav": "rung2/r2_Beethoven_w4_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 47,
+   "midi": "rung2/r2_Chopin_w1_s1000.mid",
+   "wav": "rung2/r2_Chopin_w1_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 67,
+   "midi": "rung2/r2_Chopin_w1_s1001.mid",
+   "wav": "rung2/r2_Chopin_w1_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 26,
+   "midi": "rung2/r2_Chopin_w1_s1002.mid",
+   "wav": "rung2/r2_Chopin_w1_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 55,
+   "midi": "rung2/r2_Chopin_w1_s1003.mid",
+   "wav": "rung2/r2_Chopin_w1_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 49,
+   "midi": "rung2/r2_Chopin_w2_s1000.mid",
+   "wav": "rung2/r2_Chopin_w2_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 77,
+   "midi": "rung2/r2_Chopin_w2_s1001.mid",
+   "wav": "rung2/r2_Chopin_w2_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 26,
+   "midi": "rung2/r2_Chopin_w2_s1002.mid",
+   "wav": "rung2/r2_Chopin_w2_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 62,
+   "midi": "rung2/r2_Chopin_w2_s1003.mid",
+   "wav": "rung2/r2_Chopin_w2_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 55,
+   "midi": "rung2/r2_Chopin_w4_s1000.mid",
+   "wav": "rung2/r2_Chopin_w4_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 99,
+   "midi": "rung2/r2_Chopin_w4_s1001.mid",
+   "wav": "rung2/r2_Chopin_w4_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 24,
+   "midi": "rung2/r2_Chopin_w4_s1002.mid",
+   "wav": "rung2/r2_Chopin_w4_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Chopin",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 60,
+   "midi": "rung2/r2_Chopin_w4_s1003.mid",
+   "wav": "rung2/r2_Chopin_w4_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1000,
+   "notes": 38,
+   "midi": "rung2/r2_Schubert_w1_s1000.mid",
+   "wav": "rung2/r2_Schubert_w1_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1001,
+   "notes": 79,
+   "midi": "rung2/r2_Schubert_w1_s1001.mid",
+   "wav": "rung2/r2_Schubert_w1_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1002,
+   "notes": 25,
+   "midi": "rung2/r2_Schubert_w1_s1002.mid",
+   "wav": "rung2/r2_Schubert_w1_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 1.0,
+   "seed": 1003,
+   "notes": 51,
+   "midi": "rung2/r2_Schubert_w1_s1003.mid",
+   "wav": "rung2/r2_Schubert_w1_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1000,
+   "notes": 38,
+   "midi": "rung2/r2_Schubert_w2_s1000.mid",
+   "wav": "rung2/r2_Schubert_w2_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1001,
+   "notes": 85,
+   "midi": "rung2/r2_Schubert_w2_s1001.mid",
+   "wav": "rung2/r2_Schubert_w2_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1002,
+   "notes": 27,
+   "midi": "rung2/r2_Schubert_w2_s1002.mid",
+   "wav": "rung2/r2_Schubert_w2_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 2.0,
+   "seed": 1003,
+   "notes": 50,
+   "midi": "rung2/r2_Schubert_w2_s1003.mid",
+   "wav": "rung2/r2_Schubert_w2_s1003.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1000,
+   "notes": 43,
+   "midi": "rung2/r2_Schubert_w4_s1000.mid",
+   "wav": "rung2/r2_Schubert_w4_s1000.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1001,
+   "notes": 105,
+   "midi": "rung2/r2_Schubert_w4_s1001.mid",
+   "wav": "rung2/r2_Schubert_w4_s1001.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1002,
+   "notes": 27,
+   "midi": "rung2/r2_Schubert_w4_s1002.mid",
+   "wav": "rung2/r2_Schubert_w4_s1002.wav"
+  },
+  {
+   "rung": 2,
+   "label": "Schubert",
+   "w": 4.0,
+   "seed": 1003,
+   "notes": 42,
+   "midi": "rung2/r2_Schubert_w4_s1003.mid",
+   "wav": "rung2/r2_Schubert_w4_s1003.wav"
+  }
+ ]
+}

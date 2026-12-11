@@ -225,3 +225,33 @@ For comparison: real clips average about 106 notes, and MusicDiT-Small at 300k a
 **Result:** note density is realistic. The VAE, latent layout, sampler and MIDI path work end to end with a well-trained DiT, which supports the capacity and compute explanation for the baseline's sparsity. Musical quality is for listening.
 
 **Speed:** about 0.46 s per batch-8 forward pass of the XL model on MPS, so a training step is estimated at about 1.4 s.
+
+### Composer conditioning of the XL: overnight run and reruns (2026-12-11)
+
+Full write-up: `RESULTS.md`. Plan fixed beforehand: `results/preregistration.md`.
+
+**Hashes** (all gitignored under `outputs/overnight/`)
+
+| File | sha256 |
+|---|---|
+| `rung1_rows/checkpoint.pt` | `1575ed28777f029533667af4b749c3d2d5343ed28c4ec2a27fdc2e6ed87ea639` |
+| `rung2_difffit/checkpoint.pt` | `524fdac1d6e9073f4059a5fe024fec80ce6fe0c2e885fc750fb81ad555cae295` |
+| `rung11_rows/checkpoint.pt` (rung 1b) | `3c1c462d667cdfc8879f2661add8c406656236b7d4347e5fabb3c69f29b1fd1b` |
+| `rung12_difffit/checkpoint.pt` (rung 2b) | `56e88fd67412a95850e16617fc4acb5787d2a39b45c967f63ad592cf0f2f8042` |
+| `judge/judge_A.pt` | `2ff91ab5e9f99c6f81e4e53907043f8980eaa0a684c09e0e3fd466b7d1602826` |
+
+**Gate results**
+- Judge validity bar (real TEST, balanced accuracy ≥ 60%, every recall > 33.3%): **PASS**. 0.609; recalls 0.574 / 0.521 / 0.732. Single configuration, selected on validation (0.702).
+- Regression check (new 7-row table and guidance path, w = 1, seeds 0–7): **PASS**, note counts identical to the earlier XL check.
+- Diffusion-classifier positive control (Maestro vs Muscore vs Pop on real test windows): **PASS**, 298/300 Maestro.
+- Test suite: 68 passed.
+
+**Deviations** (details in `RESULTS.md` §7)
+- Rung 2 got the same step count as rung 1 (772), not the same time.
+- FD reference rows use train subsets, so they don't overlap the test columns.
+- Rung 3 (LoRA) not run.
+- Rungs 1b / 2b (learning rate 2e-5) are post-hoc.
+- Test compositions excluded from judge train/val.
+- matplotlib added to the requirements (plots only).
+
+**Finding:** label rows at learning rate 1e-3 drift (0.25–0.29 from Maestro; own label fits training windows worse than Maestro). At 2e-5 they move 0.016–0.023 and fit better than Maestro, but carry no composer-specific signal measurable by the judge, FD or the diffusion classifier.
