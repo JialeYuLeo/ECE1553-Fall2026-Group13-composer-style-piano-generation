@@ -16,6 +16,7 @@ The authors released their code ([GitHub](https://github.com/AndyWeasley2004/Gen
 | `generate.py` | The released sampling rules. `--bars N` gives fixed-length samples. Writes MIDI and `manifest.csv`. |
 | `midi.py` | Events → MIDI (velocity 64, as released). |
 | `sustain.py` | Applies the sustain pedal (MIDI CC 64) to note durations before GnM's converter runs. Used for MAESTRO; GnM's own converter ignores the pedal. |
+| `retime.py` | Beat-tracked re-timing for performances: estimates the performer's beats, meter (3/4 or 4/4) and tempo, and rewrites notes onto those beats before GnM's converter (used for MAESTRO). |
 | `maestro.py` | MAESTRO → GnM events from the team's shared manifests (same pieces, official splits, labels Bach / Beethoven / Chopin / Schubert / OTHER, Liszt held out). Extends the vocabulary with `Composer_Schubert`. |
 | `colab_gnm_maestro.ipynb` | **Released generality weights → fine-tune on MAESTRO** (GnM stage 2), then fixed-length generation for the team comparison. |
 | `colab_gnm_paper_data.ipynb` | **Is the problem MAESTRO or our code?** On GnM's own released data and weights: (0) their data round-tripped through our decoder, (1) the released Mastery model sampled with our generator, (2) our fine-tuning of the released generality model on their four-composer data. |
@@ -81,6 +82,17 @@ Loading the released checkpoints still works (`load_weights` accepts their raw s
 - at the next strike of the same key, if that comes first.
 
 The pedal messages are then dropped, so the vocabulary is unchanged and only the `Note_Duration` tokens get longer. On pedal-free MIDI the result is token-for-token identical to GnM's converter. The one exception is overlapping notes of the same pitch: GnM's converter silently drops the earlier one, while ours ends it at the re-strike. Use `--no-sustain` to reproduce the original behaviour.
+
+**Beat-tracked re-timing (our addition).** After the pedal step, `retime.py` builds an onset-strength curve from the notes and runs a dynamic-programming beat tracker (librosa, Ellis 2007, tightness 40). It then picks the meter and downbeat with the strongest accent on bar starts, and rewrites the piece so each tracked beat is a quarter note at the median tempo.
+
+On synthetic performances (4/4 and 3/4, 60–150 BPM, ±15% rubato, ~12 ms jitter):
+
+| | Onsets on a 16th-note grid |
+|---|---|
+| Nominal 120 BPM grid (GnM's input before this step) | 36% |
+| After beat-tracked re-timing | 90% |
+
+The meter came out right in 93% of pieces. Failures are mostly tempo-octave errors (e.g. tracking at double speed), which keep notes on a grid. Rubato is flattened to a steady tempo, and downbeats are a heuristic. `labels.json` reports the tempo and meter distribution, and the share of notes hitting GnM's one-bar duration cap.
 
 **Representation caveat.** MAESTRO is recorded performances, not scores. Notes are snapped to the files' nominal 120 BPM 4/4 grid, so bars aren't musical bars, and velocity is dropped. When comparing with models that generate velocity, either ignore velocity in the evaluation or state the difference.
 

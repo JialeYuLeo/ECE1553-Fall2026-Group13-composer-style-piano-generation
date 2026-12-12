@@ -17,6 +17,11 @@ Sustain pedal (on by default; --no-sustain to disable): before conversion each n
 lengthened to where its sound actually stops under the sustain pedal (gnm/sustain.py).
 GnM's own converter ignores the pedal, which makes performance MIDI sound clipped.
 
+Beat-tracked re-timing (on by default; --retime none to disable): after the pedal step,
+the performer's beats are estimated and the piece is rewritten so each beat is a quarter
+note, with an estimated meter (3/4 or 4/4) and tempo (gnm/retime.py). GnM's grid then
+sits on real beats instead of the files' nominal 120 BPM clock.
+
 Caveat: MAESTRO is performance MIDI (rubato, no bar lines; files carry a nominal 120 BPM,
 4/4). GnM's representation is score-like, so notes are snapped to a nominal 120 BPM 4/4
 grid and velocity is dropped. Bars and beats are therefore not musical bars and beats.
@@ -30,11 +35,12 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+import mido
+import numpy as np
 import pandas as pd
 
-import mido
-
 from .prepare import midi_to_events
+from .retime import retime
 from .sustain import apply_sustain
 from .vocab import Vocab, event_strings
 
@@ -65,6 +71,9 @@ def main(argv=None):
     p.add_argument("--max-pieces", type=int, default=0, help="debug: cap pieces per split")
     p.add_argument("--no-sustain", action="store_true",
                    help="don't apply the sustain pedal (GnM's converter as released)")
+    p.add_argument("--retime", choices=["beats", "none"], default="beats",
+                   help="beats: beat-track each performance and put notes on its beats")
+    p.add_argument("--meter", choices=["auto", "4", "3"], default="auto")
     a = p.parse_args(argv)
 
     root, out = Path(a.data_root), Path(a.out)
@@ -79,6 +88,8 @@ def main(argv=None):
     print(f"vocabulary {base.size} -> {vocab.size}; new tokens: {new or 'none'}")
 
     counts, skipped, unknown, pedal = Counter(), Counter(), Counter(), Counter()
+    timing = {"retimed": 0, "not_retimed": 0, "bpm": [], "meter": Counter()}
+    dur = Counter()
     for split in a.splits:
         df = pd.read_csv(root / "data" / "processed" / f"{split}.csv", encoding="utf-8-sig")
         if a.max_pieces:
@@ -93,6 +104,14 @@ def main(argv=None):
                 if not a.no_sustain:
                     mid, st = apply_sustain(mid)
                     pedal.update(st)
+                if a.retime == "beats":
+                    mid, ti = retime(mid, meter=a.meter)
+                    if ti["retimed"]:
+                        timing["retimed"] += 1
+                        timing["bpm"].append(ti["bpm"])
+                        timing["meter"][f"{ti['meter']}/4"] += 1
+                    else:
+                        timing["not_retimed"] += 1
                 events, bars = midi_to_events(mid, "None")
             except Exception as e:                          # unreadable file
                 print(f"skip {row.midi_path}: {e}")
@@ -106,6 +125,14 @@ def main(argv=None):
                 unknown.update(missing)
                 skipped["tokens not in vocabulary"] += 1
                 continue
+            bar_ticks = 1920
+            for e in events:                                 # how many notes hit the 1-bar cap
+                if e["name"] == "Time_Signature":
+                    n_, d_ = (int(x) for x in e["value"].split("/"))
+                    bar_ticks = int(n_ * 480 * 4 / d_)
+                elif e["name"] == "Note_Duration":
+                    dur["notes"] += 1
+                    dur["capped_at_bar"] += int(e["value"]) >= bar_ticks
             d = out / split / lab
             d.mkdir(parents=True, exist_ok=True)
             with open(d / f"{row.sample_id}.pkl", "wb") as f:
@@ -114,8 +141,16 @@ def main(argv=None):
     table = {s: {lab: counts[(s, lab)] for lab in list(named.values()) + ["other"]} for s in a.splits}
     if pedal["notes"]:
         pedal["extended_fraction"] = round(pedal["extended"] / pedal["notes"], 3)
+    bpm = np.array(timing.pop("bpm")) if timing["retimed"] else np.array([np.nan])
+    timing.update({"bpm_median": float(np.nanmedian(bpm)), "bpm_p10_p90":
+                   [float(np.nanpercentile(bpm, 10)), float(np.nanpercentile(bpm, 90))],
+                   "meter": dict(timing["meter"])})
+    if dur["notes"]:
+        dur["capped_fraction"] = round(dur["capped_at_bar"] / dur["notes"], 4)
     info = {"token_of": token_of, "sustain_applied": not a.no_sustain,
-            "sustain_stats": dict(pedal), "pieces": table, "skipped": dict(skipped),
+            "sustain_stats": dict(pedal), "retime": a.retime,
+            "retime_stats": timing if a.retime == "beats" else None,
+            "duration_stats": dict(dur), "pieces": table, "skipped": dict(skipped),
             "unknown_tokens": dict(unknown.most_common(20))}
     (out / "labels.json").write_text(json.dumps(info, indent=2))
     print(json.dumps(info, indent=2))
