@@ -48,6 +48,11 @@ class AriaEmbedder:
 
     def __init__(self, device=None, repo="loubb/aria-medium-embedding"):
         import torch
+        import transformers
+        if int(transformers.__version__.split(".")[0]) >= 5:
+            raise ImportError(
+                f"transformers {transformers.__version__} is installed, but the Aria model code needs "
+                "transformers 4.x (pip install 'transformers>=4.45,<5', then restart the Python session).")
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.torch = torch
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
