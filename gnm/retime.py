@@ -12,8 +12,10 @@ performer's beats are and rewrites the MIDI so that every beat lands on a quarte
   4. write a MIDI where beat k sits at k quarter notes, with tempo = median beat rate and
      the chosen time signature; then GnM's converter quantizes onto real beats.
 
-Rubato is flattened (the output plays at a steady tempo) and the meter/downbeat estimate
-is a heuristic: bars are approximate, but beats are the performer's.
+With tempo_map=False rubato is flattened (one steady tempo). With tempo_map=True the local
+tempo of every bar is kept: a set_tempo at each bar start, and info["bar_bpm"] lists them,
+so per-bar tempo tokens can be added and decoded back into a tempo curve.
+The meter/downbeat estimate is a heuristic: bars are approximate, beats are the performer's.
 """
 from __future__ import annotations
 
@@ -84,7 +86,27 @@ def choose_meter(onset_beats, notes, meters=(4, 3)):
     return best[1], best[2]
 
 
-def retime(mid, meter="auto", start_bpm=100.0, tightness=40.0):
+def bar_tempos(beats, shift, meter, n_bars):
+    """Local BPM of each bar j, from the tracked beats it spans (beat k of the output sits
+    at tracked beat k - shift). Bars outside the tracked range use the edge beat period."""
+    first, last = beats[1] - beats[0], beats[-1] - beats[-2]
+    n = len(beats)
+
+    def t(k):
+        if k < 0:
+            return beats[0] + k * first
+        if k > n - 1:
+            return beats[-1] + (k - n + 1) * last
+        return beats[k]
+    out = []
+    for j in range(n_bars):
+        k0 = j * meter - shift
+        dt = t(k0 + meter) - t(k0)
+        out.append(float(np.clip(60.0 * meter / max(dt, 1e-3), 20.0, 400.0)))
+    return out
+
+
+def retime(mid, meter="auto", start_bpm=100.0, tightness=40.0, tempo_map=False):
     """Returns (new mido.MidiFile, info dict). Falls back to the input if too few beats."""
     import mido
     notes = notes_in_seconds(mid)
@@ -104,8 +126,14 @@ def retime(mid, meter="auto", start_bpm=100.0, tightness=40.0):
     if first < 0:                                     # pickup: start one (or more) bars later
         shift += m * int(np.ceil(-first / m))
     bpm = float(60.0 / np.median(np.diff(beats)))
-    ev = [(0, 0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm))),
-          (0, 0, mido.MetaMessage("time_signature", numerator=m, denominator=4))]
+    n_bars = int(np.ceil((max(ends.max(), onsets.max()) + shift) / m)) + 1
+    bar_bpm = bar_tempos(beats, shift, m, n_bars)
+    ev = [(0, 0, mido.MetaMessage("time_signature", numerator=m, denominator=4))]
+    if tempo_map:
+        ev += [(j * m * TPQ, 0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(b)))
+               for j, b in enumerate(bar_bpm)]
+    else:
+        ev.append((0, 0, mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm))))
     for (s, e, p, v, ch), bs, be in zip(notes, onsets, ends):
         ts = int(round((bs + shift) * TPQ))
         te = max(ts + 1, int(round((be + shift) * TPQ)))
@@ -117,5 +145,5 @@ def retime(mid, meter="auto", start_bpm=100.0, tightness=40.0):
     prev = 0
     for t, _, msg in ev:
         tr.append(msg.copy(time=t - prev)); prev = t
-    info = {"retimed": True, "bpm": bpm, "meter": m, "n_beats": int(len(beats))}
+    info = {"retimed": True, "bpm": bpm, "meter": m, "n_beats": int(len(beats)), "bar_bpm": bar_bpm}
     return out, info

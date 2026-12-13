@@ -1,7 +1,11 @@
 """Convert GnM event strings to MIDI, following the released events2score logic:
 480 ticks per quarter; bar length from the time signature; 12 grid steps per quarter
 (6 per eighth in 3/8 and 6/8); Note_Duration values are already in ticks; every note
-gets velocity 64 (the representation has no dynamics)."""
+gets velocity 64 (the representation has no dynamics).
+
+Our addition (not in GnM): a BarTempo_<bpm> token after a bar's time signature sets the
+tempo from that bar's start, so per-bar tempo tokens decode into a tempo curve. Sequences
+without BarTempo tokens decode exactly as the released converter does."""
 from __future__ import annotations
 
 from symusic import Note, Score, Tempo, TimeSignature, Track
@@ -24,14 +28,15 @@ def events_to_score(tokens: list[str]) -> Score:
     track = Track(name="Piano", program=0)
     ts = "4/4"
     _, _, bar_len, tpg = bar_params(ts)
-    tempo_set = False
+    tempos = {}                                  # tick -> qpm (last one at a tick wins)
     tick, grid, bar_start = 0, 0, None
     i = 0
     while i < len(tokens):
         t = tokens[i]
         if t.startswith("Tempo_") and bar_start is None:     # released: only before bar 1
-            score.tempos.append(Tempo(tick, float(t.split("_")[1])))
-            tempo_set = True
+            tempos[tick] = float(t.split("_")[1])
+        elif t.startswith("BarTempo_") and bar_start is not None:
+            tempos[bar_start] = float(t.split("_")[1])
         elif t == "Bar_None":
             if bar_start is not None:
                 tick = bar_start + bar_len
@@ -53,8 +58,10 @@ def events_to_score(tokens: list[str]) -> Score:
         elif t == "EOS_None":
             break
         i += 1
-    if not tempo_set:
-        score.tempos.append(Tempo(0, 120.0))
+    if not tempos:
+        tempos[0] = 120.0
+    for tk in sorted(tempos):
+        score.tempos.append(Tempo(tk, tempos[tk]))
     if not score.time_signatures or score.time_signatures[0].time != 0:
         num, den, *_ = bar_params(ts)
         score.time_signatures.insert(0, TimeSignature(0, num, den))

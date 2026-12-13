@@ -202,14 +202,24 @@ def load_weights(path, vocab, map_location="cpu", adapter_positions=None, strict
     sd = dict(obj["model"] if isinstance(obj, dict) and "model" in obj else obj)
     n_old = sd["word_emb.emb_lookup.weight"].shape[0]
     if n_old < vocab.size:
-        # Extended vocabulary (e.g. Composer_Schubert): ids < n_old are unchanged; new rows
-        # of the embedding and output layer start as copies of the Composer_None row.
-        src = vocab.event2idx.get("Composer_None", 0)
+        # Extended vocabulary: ids < n_old are unchanged. Each new row of the embedding and
+        # output layer starts as a copy of a related released token: BarTempo_<bpm> from the
+        # nearest released Tempo class, anything else (e.g. Composer_Schubert) from Composer_None.
+        none_id = vocab.event2idx.get("Composer_None", 0)
+        classes = {int(e.split("_")[1]): i for e, i in vocab.event2idx.items()
+                   if e.startswith("Tempo_") and i < n_old and e.split("_")[1].isdigit()}
+
+        def source(i):
+            name = vocab.idx2event.get(i, "")
+            if name.startswith("BarTempo_") and classes:
+                bpm = float(name.split("_")[1])
+                return classes[min(classes, key=lambda c: abs(math.log(c) - math.log(bpm)))]
+            return none_id
+        src = torch.tensor([source(i) for i in range(n_old, vocab.size)])
         for key in ("word_emb.emb_lookup.weight", "dec_out_proj.weight", "dec_out_proj.bias"):
-            w = sd[key]
-            extra = w[src:src + 1].expand(vocab.size - n_old, *w.shape[1:]).clone()
-            sd[key] = torch.cat([w, extra], dim=0)
-        print(f"Grew vocabulary rows {n_old} -> {vocab.size} (new rows copied from Composer_None)")
+            sd[key] = torch.cat([sd[key], sd[key][src].clone()], dim=0)
+        print(f"Grew vocabulary rows {n_old} -> {vocab.size} (BarTempo rows from the nearest "
+              f"Tempo class, other new rows from Composer_None)")
     elif n_old > vocab.size:
         raise ValueError(f"checkpoint has {n_old} token rows but the vocabulary has {vocab.size}")
     found = detect_adapters(sd)

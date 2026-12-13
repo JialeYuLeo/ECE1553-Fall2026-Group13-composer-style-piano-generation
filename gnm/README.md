@@ -17,6 +17,7 @@ The authors released their code ([GitHub](https://github.com/AndyWeasley2004/Gen
 | `midi.py` | Events → MIDI (velocity 64, as released). |
 | `sustain.py` | Applies the sustain pedal (MIDI CC 64) to note durations before GnM's converter runs. Used for MAESTRO; GnM's own converter ignores the pedal. |
 | `retime.py` | Beat-tracked re-timing for performances: estimates the performer's beats, meter (3/4 or 4/4) and tempo, and rewrites notes onto those beats before GnM's converter (used for MAESTRO). |
+| `compare_data.py` | Side-by-side statistics of two event datasets (density, chord size, share of onsets on the 8th/16th/triplet grid, smeared chords, durations, coverage, polyphony, register), e.g. converted MAESTRO vs GnM's fine-tuning data. |
 | `maestro.py` | MAESTRO → GnM events from the team's shared manifests (same pieces, official splits, labels Bach / Beethoven / Chopin / Schubert / OTHER, Liszt held out). Extends the vocabulary with `Composer_Schubert`. |
 | `colab_gnm_maestro.ipynb` | **Released generality weights → fine-tune on MAESTRO** (GnM stage 2), then fixed-length generation for the team comparison. |
 | `colab_gnm_paper_data.ipynb` | **Is the problem MAESTRO or our code?** On GnM's own released data and weights: (0) their data round-tripped through our decoder, (1) the released Mastery model sampled with our generator, (2) our fine-tuning of the released generality model on their four-composer data. |
@@ -93,6 +94,17 @@ On synthetic performances (4/4 and 3/4, 60–150 BPM, ±15% rubato, ~12 ms jitte
 | After beat-tracked re-timing | 90% |
 
 The meter came out right in 93% of pieces. Failures are mostly tempo-octave errors (e.g. tracking at double speed), which keep notes on a grid. Rubato is flattened to a steady tempo, and downbeats are a heuristic. `labels.json` reports the tempo and meter distribution, and the share of notes hitting GnM's one-bar duration cap.
+
+**Per-bar tempo tokens (our addition, `--bar-tempo`).** Beat tracking also gives each bar's local tempo. Instead of flattening it, `maestro.py` writes a `BarTempo_<bpm>` token after each bar's time signature (24 log-spaced bins, 40–200 BPM, ~7% apart). `midi.py` decodes those tokens into a tempo curve. The new vocabulary rows start as copies of the nearest released `Tempo_` class, and GnM's global tempo token is kept.
+
+Timeline fidelity on synthetic performances (±15% rubato over ~4-bar swells), measured as the median distance between where a decoded note lands and where it was played:
+
+| | Median timing error |
+|---|---|
+| One steady tempo | 147 ms |
+| Per-bar tempo tokens | 34 ms |
+
+Sequences without `BarTempo` tokens still decode exactly as the released converter does.
 
 **Representation caveat.** MAESTRO is recorded performances, not scores. Notes are snapped to the files' nominal 120 BPM 4/4 grid, so bars aren't musical bars, and velocity is dropped. When comparing with models that generate velocity, either ignore velocity in the evaluation or state the difference.
 

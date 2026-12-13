@@ -22,6 +22,11 @@ the performer's beats are estimated and the piece is rewritten so each beat is a
 note, with an estimated meter (3/4 or 4/4) and tempo (gnm/retime.py). GnM's grid then
 sits on real beats instead of the files' nominal 120 BPM clock.
 
+Per-bar tempo tokens (--bar-tempo; needs --retime beats): the local tempo of every bar is
+kept and written as a BarTempo_<bpm> token right after that bar's time signature, using 24
+log-spaced bins from 40 to 200 BPM (~7% apart). They are new vocabulary entries appended
+after the released ones; GnM's global Tempo token at the start of the piece is kept.
+
 Caveat: MAESTRO is performance MIDI (rubato, no bar lines; files carry a nominal 120 BPM,
 4/4). GnM's representation is score-like, so notes are snapped to a nominal 120 BPM 4/4
 grid and velocity is dropped. Bars and beats are therefore not musical bars and beats.
@@ -49,6 +54,28 @@ DEFAULT_COMPOSERS = ["Johann Sebastian Bach", "Ludwig van Beethoven", "Frédéri
 DEFAULT_HOLDOUT = ["Franz Liszt"]
 
 
+BAR_TEMPO_BINS = sorted({int(round(40 * 5 ** (i / 23))) for i in range(24)})   # 40 ... 200
+
+
+def bar_tempo_token(bpm: float) -> str:
+    b = min(BAR_TEMPO_BINS, key=lambda x: abs(np.log(x) - np.log(max(bpm, 1.0))))
+    return f"BarTempo_{b}"
+
+
+def insert_bar_tempos(events, bar_bpm):
+    """Insert BarTempo after each bar's Time_Signature. Returns (events, bar_indices)."""
+    out, bars, j = [], [], 0
+    for i, e in enumerate(events):
+        if e["name"] == "Bar":
+            bars.append(len(out))
+        out.append(e)
+        if e["name"] == "Time_Signature" and i > 0 and events[i - 1]["name"] == "Bar":
+            bpm = bar_bpm[min(j, len(bar_bpm) - 1)]
+            out.append({"name": "BarTempo", "value": bar_tempo_token(bpm).split("_", 1)[1]})
+            j += 1
+    return out, bars
+
+
 def normalize(name: str) -> str:
     d = unicodedata.normalize("NFKD", name)
     return " ".join("".join(c for c in d if not unicodedata.combining(c)).casefold().split())
@@ -74,6 +101,8 @@ def main(argv=None):
     p.add_argument("--retime", choices=["beats", "none"], default="beats",
                    help="beats: beat-track each performance and put notes on its beats")
     p.add_argument("--meter", choices=["auto", "4", "3"], default="auto")
+    p.add_argument("--bar-tempo", action="store_true",
+                   help="add a per-bar tempo token (BarTempo_<bpm>) after each bar's time signature")
     a = p.parse_args(argv)
 
     root, out = Path(a.data_root), Path(a.out)
@@ -83,12 +112,17 @@ def main(argv=None):
     base = Vocab(a.base_vocab)
     token_of = {lab: f"Composer_{lab.capitalize()}" for lab in named.values()}
     token_of["other"] = "Composer_None"
+    if a.bar_tempo and a.retime != "beats":
+        p.error("--bar-tempo needs --retime beats")
     new = [t for t in token_of.values() if t not in base.event2idx]
+    if a.bar_tempo:
+        new += [f"BarTempo_{b}" for b in BAR_TEMPO_BINS]
     vocab = base.save_extended(out / "dictionary.pkl", new)
     print(f"vocabulary {base.size} -> {vocab.size}; new tokens: {new or 'none'}")
 
     counts, skipped, unknown, pedal = Counter(), Counter(), Counter(), Counter()
     timing = {"retimed": 0, "not_retimed": 0, "bpm": [], "meter": Counter()}
+    bar_tempo = {"bins_used": Counter(), "within_piece_std_pct": []}
     dur = Counter()
     for split in a.splits:
         df = pd.read_csv(root / "data" / "processed" / f"{split}.csv", encoding="utf-8-sig")
@@ -105,7 +139,7 @@ def main(argv=None):
                     mid, st = apply_sustain(mid)
                     pedal.update(st)
                 if a.retime == "beats":
-                    mid, ti = retime(mid, meter=a.meter)
+                    mid, ti = retime(mid, meter=a.meter, tempo_map=a.bar_tempo)
                     if ti["retimed"]:
                         timing["retimed"] += 1
                         timing["bpm"].append(ti["bpm"])
@@ -113,6 +147,14 @@ def main(argv=None):
                     else:
                         timing["not_retimed"] += 1
                 events, bars = midi_to_events(mid, "None")
+                if a.bar_tempo and events is not None:
+                    if ti.get("retimed"):
+                        events, bars = insert_bar_tempos(events, ti["bar_bpm"])
+                        bb = np.array(ti["bar_bpm"][:max(1, len(bars))])
+                        bar_tempo["within_piece_std_pct"].append(float(np.std(np.log(bb)) * 100))
+                        bar_tempo["bins_used"].update(e["value"] for e in events if e["name"] == "BarTempo")
+                    else:                                     # not retimed: one tempo for all bars
+                        events, bars = insert_bar_tempos(events, [ti.get("bpm", 120.0)])
             except Exception as e:                          # unreadable file
                 print(f"skip {row.midi_path}: {e}")
                 events = None
@@ -147,7 +189,12 @@ def main(argv=None):
                    "meter": dict(timing["meter"])})
     if dur["notes"]:
         dur["capped_fraction"] = round(dur["capped_at_bar"] / dur["notes"], 4)
-    info = {"token_of": token_of, "sustain_applied": not a.no_sustain,
+    bt = None
+    if a.bar_tempo:
+        sd = bar_tempo["within_piece_std_pct"] or [float("nan")]
+        bt = {"bins": BAR_TEMPO_BINS, "bins_used": dict(sorted(bar_tempo["bins_used"].items(), key=lambda x: int(x[0]))),
+              "median_within_piece_tempo_variation_pct": float(np.nanmedian(sd))}
+    info = {"token_of": token_of, "sustain_applied": not a.no_sustain, "bar_tempo": bt,
             "sustain_stats": dict(pedal), "retime": a.retime,
             "retime_stats": timing if a.retime == "beats" else None,
             "duration_stats": dict(dur), "pieces": table, "skipped": dict(skipped),
