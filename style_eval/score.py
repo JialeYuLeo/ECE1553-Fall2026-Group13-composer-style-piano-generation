@@ -8,7 +8,7 @@ Any manifest with `composer` and `midi_path` columns works (transformer, GnM, te
 clips like the reference (a 16-bar sample is usually one or two clips) and averaged.
 
 Writes <out>/samples.csv (one row per sample) and <out>/summary.csv (one row per
-model x composer [x guidance]) with:
+run x composer [x guidance], where a run is the folder holding the manifest) with:
   probe_acc     share of samples whose most likely composer is the requested one
   p_requested   mean probe probability of the requested composer
   knn_acc       same as probe_acc, using the 10 nearest real clips
@@ -51,7 +51,7 @@ def main(argv=None):
     rows, embs = [], []
     with tempfile.TemporaryDirectory() as tmp:
         for m in a.manifest:
-            df = pd.read_csv(m)
+            df = pd.read_csv(m, keep_default_na=False)   # keep the composer "None" as text
             for r in df.itertuples():
                 lab = to_label(r.composer)
                 if lab not in LABELS:
@@ -59,7 +59,8 @@ def main(argv=None):
                 clips = clip_midi(r.midi_path, tmp, clip_seconds, a.max_clips,
                                   min_notes=a.min_notes, prefix=Path(r.midi_path).stem)
                 if not clips:
-                    rows.append({"manifest": m, "sample_id": getattr(r, "sample_id", r.midi_path),
+                    rows.append({"manifest": m, "run": Path(m).parent.name,
+                                 "sample_id": getattr(r, "sample_id", r.midi_path),
                                  "model": getattr(r, "model", Path(m).parent.name),
                                  "guidance": getattr(r, "guidance", np.nan),
                                  "requested": lab, "status": "too few notes"})
@@ -67,7 +68,8 @@ def main(argv=None):
                 e = np.mean([embedder.embed(c) for c in clips], axis=0)
                 prob = ref.probe_proba(e)[0]; knn = ref.knn_share(e)[0]; cen = ref.centroid_cos(e)[0]
                 i = LABELS.index(lab)
-                rows.append({"manifest": m, "sample_id": getattr(r, "sample_id", r.midi_path),
+                rows.append({"manifest": m, "run": Path(m).parent.name,
+                             "sample_id": getattr(r, "sample_id", r.midi_path),
                              "model": getattr(r, "model", Path(m).parent.name),
                              "guidance": getattr(r, "guidance", np.nan), "requested": lab,
                              "status": "ok", "predicted": LABELS[int(prob.argmax())],
@@ -80,7 +82,9 @@ def main(argv=None):
     S.to_csv(out / "samples.csv", index=False)
     E = {i: e for i, e in embs}
 
-    keys = ["model", "requested"] + (["guidance"] if S["guidance"].notna().any() else [])
+    # Group by run (the sample folder), not the model column: two runs can share a model name.
+    S["guidance"] = pd.to_numeric(S["guidance"], errors="coerce")
+    keys = ["run", "requested"] + (["guidance"] if S["guidance"].notna().any() else [])
     summary = []
     for k, g in S[S["status"] == "ok"].groupby(keys, dropna=False):
         k = k if isinstance(k, tuple) else (k,)
