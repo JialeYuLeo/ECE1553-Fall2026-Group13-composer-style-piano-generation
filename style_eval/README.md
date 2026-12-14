@@ -29,6 +29,17 @@ python -m style_eval.score --reference style_ref --manifest <model A>/manifest.c
 
 **Manifest format.** Any CSV with `composer` and `midi_path` columns. `model` and `guidance` columns are used for grouping if present. Composer names are normalised, so "Frédéric Chopin", "Chopin" and "chopin" are the same label. "None" (unconditioned samples) isn't scored.
 
+## Performance-feature test
+
+The embedding may respond to *how* music is played as well as *what* is played, and models differ there for reasons unrelated to style: REMI output keeps velocity and fine timing, GnM output has one velocity and notes on a grid. `perturb.py` writes copies of a run with those features removed so they can be scored side by side:
+
+```sh
+python -m style_eval.perturb --manifest generated/tf_base/manifest.csv --guidance 3 --out perf_test
+python -m style_eval.score --reference style_ref --manifest perf_test/*/manifest.csv --out perf_report
+```
+
+Variants: `resaved` (unchanged; control for the MIDI round trip), `flatvel` (every note at velocity 64, as `gnm/midi.py` writes), `snapped` (note starts and ends on a grid of `--grid-div` steps per beat; 4 = 16ths) and `flatvel_snapped` (both). If style accuracy holds up without dynamics and timing, it comes from the notes. The notebook's last section runs this and summarises it.
+
 ## Tested
 
 On a synthetic dataset with composer-specific register, scale and rhythm, using the feature embedder:
