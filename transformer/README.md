@@ -45,4 +45,15 @@ python -m transformer.generate --ckpt runs/tf_small/best.pt --out generated/tf_s
 
 `--out` of `generate`:
 - `midi/*.mid` and `tokens/*.json`
-- `manifest.csv` with columns `sample_id, model, composer, label, guidance, seed, batch_row, bars, n_tokens, midi_path, tokens_path`
+- `manifest.csv` with columns `sample_id, model, composer, label, guidance, seed, batch_row, bars, n_tokens, midi_path, tokens_path`, then `candidates, rank_by, label_llr_sum, label_llr_mean, label_llr_sum_median_candidates, prompt_split, prompt_source, prompt_start_bar, prompt_bars, copy_frac16, midi_full_path` (empty when the options below are off)
+
+## Style options in `generate`
+
+- `--prompt-bars N`: start each sample from N real bars of the requested composer, taken from `--prompt-split` (default `validation`: never trained on, and not in the style evaluator's reference). `midi/` holds only the `--bars` new bars, so scoring covers the generated part alone; `midi_full/` holds prompt + continuation. `copy_frac16` is the share of new 16-token windows that also occur in the source piece (near 1 = copying).
+- `--candidates K`: sample K candidates per sample and keep the one with the highest label log-likelihood ratio, the sum over generated tokens of log p(x | composer) − log p(x | null). It comes from the CFG forward passes (no style evaluator involved); `--rank-by mean` divides by the token count. Costs K× generation.
+- `label_llr_sum` is also recorded whenever g ≠ 1 (it's free then). With neither option and g = 1, outputs are identical to earlier versions of `generate.py`.
+
+```sh
+python -m transformer.generate --ckpt runs/tf_base/best.pt --out generated/tf_base_p4_k4 \
+    --n-per-composer 20 --bars 16 --guidance 1 3 --prompt-bars 4 --candidates 4
+```
