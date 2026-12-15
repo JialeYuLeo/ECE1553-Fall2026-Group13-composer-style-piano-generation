@@ -157,8 +157,9 @@ def continuation_start(ids: list[int], prompt_len: int, bar_id: int) -> int:
 class PromptBank:
     """Real pieces per label from one split, to take prompts from."""
 
-    def __init__(self, root, split: str, labels: LabelMap, bar_id: int, min_bars: int):
-        df = load_split(Path(root), split, labels)
+    def __init__(self, root, split: str, labels: LabelMap, bar_id: int, min_bars: int,
+                 processed: str | Path = "data/processed"):
+        df = load_split(Path(root), split, labels, processed=processed)
         self.bar_id = bar_id
         self.by_label: dict[int, list[tuple[str, np.ndarray, np.ndarray]]] = {}
         for row in df.itertuples():
@@ -212,6 +213,8 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--prompt-bars", type=int, default=0, help="start from N real bars (0 = off)")
     p.add_argument("--prompt-split", default="validation", choices=["train", "validation", "test"])
+    p.add_argument("--processed-dir", help="preprocessed data for prompts (default: the one the "
+                                          "checkpoint was trained on)")
     p.add_argument("--max-prompt-tokens", type=int, default=0, help="0 = half the context")
     p.add_argument("--candidates", type=int, default=1, help="sample K, keep the most composer-typical")
     p.add_argument("--rank-by", choices=["sum", "mean"], default="sum")
@@ -234,7 +237,10 @@ def main(argv=None):
     prompted, K = a.prompt_bars > 0, a.candidates
     bank = None
     if prompted:
-        bank = PromptBank(a.data_root, a.prompt_split, labels, bar_id, a.prompt_bars)
+        # Prompts come from the same preprocessing the model was trained on.
+        processed = a.processed_dir or ckpt.get("processed_dir") or "data/processed"
+        bank = PromptBank(a.data_root, a.prompt_split, labels, bar_id, a.prompt_bars, processed)
+        print(f"prompts from {processed}/{a.prompt_split}")
         max_prompt = a.max_prompt_tokens or model.cfg.context // 2
         print("prompt pieces per label:", {labels.names[k]: len(v) for k, v in bank.by_label.items()})
 
