@@ -4,6 +4,7 @@
         --out style_report
 
 Any manifest with `composer` and `midi_path` columns works (transformer, GnM, teammates);
+midi_path may be absolute or relative to the manifest's folder (e.g. midi/x.mid);
 `model` and `guidance` columns are used for grouping when present. Each sample is cut into
 clips like the reference (a 16-bar sample is usually one or two clips) and averaged.
 
@@ -25,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .clips import clip_midi
+from .clips import clip_midi, resolve_midi
 from .core import Reference, frechet
 from .embedders import make_embedder
 from .labels import LABELS, to_label
@@ -56,7 +57,7 @@ def main(argv=None):
                 lab = to_label(r.composer)
                 if lab not in LABELS:
                     continue
-                clips = clip_midi(r.midi_path, tmp, clip_seconds, a.max_clips,
+                clips = clip_midi(resolve_midi(r.midi_path, m), tmp, clip_seconds, a.max_clips,
                                   min_notes=a.min_notes, prefix=Path(r.midi_path).stem)
                 if not clips:
                     rows.append({"manifest": m, "run": Path(m).parent.name,

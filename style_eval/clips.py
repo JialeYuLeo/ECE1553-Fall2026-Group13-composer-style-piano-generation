@@ -7,6 +7,18 @@ from pathlib import Path
 from symusic import Score
 
 
+def resolve_midi(path, manifest) -> Path:
+    """A manifest's midi_path as written (absolute, or relative to the current folder), else
+    relative to the manifest's own folder, else in its midi/ subfolder. Relative paths let
+    teammates write manifests that work wherever the run folder is mounted."""
+    p = Path(str(path))
+    m = Path(manifest).parent
+    for cand in (p, m / p, m / "midi" / p.name):
+        if cand.exists():
+            return cand
+    return p                                   # let the caller report the missing file
+
+
 def clip_midi(path, out_dir, clip_seconds=30.0, max_clips=8, min_notes=20, prefix=None):
     """Writes up to `max_clips` clips, evenly spread over the piece, each `clip_seconds`
     long (the last part of a short piece is used as is). Returns the clip paths."""

@@ -40,6 +40,44 @@ python -m style_eval.score --reference style_ref --manifest perf_test/*/manifest
 
 Variants: `resaved` (unchanged; control for the MIDI round trip), `flatvel` (every note at velocity 64, as `gnm/midi.py` writes), `snapped` (note starts and ends on a grid of `--grid-div` steps per beat; 4 = 16ths) and `flatvel_snapped` (both). If style accuracy holds up without dynamics and timing, it comes from the notes. The notebook's last section runs this and summarises it.
 
+## Music quality
+
+`quality.py` measures how well-formed generated music is by comparing it with **real MAESTRO music of the same composer**. It takes the same input as the style scores (any `manifest.csv` with `composer` and `midi_path`), so every model in the project is measured the same way, and cuts samples into the same 30-second clips.
+
+```sh
+python -m style_eval.quality build --data-root . --out quality_ref            # once: real train/test clips
+python -m style_eval.quality score --reference quality_ref --manifest <run A>/manifest.csv <run B>/manifest.csv --out quality_report
+```
+
+| Group | Measurements (per clip) |
+|---|---|
+| Pitch | `pitch_class_entropy` (bits), `pitch_range`, `pitch_mean`, `unique_pitches` |
+| Rhythm | `notes_per_s`, `onsets_per_s`, `ioi_median_s` and `ioi_cv` (gaps between onsets), `duration_median_s`, `polyphony`, `silence_ratio`, `groove_consistency` (Wu & Yang 2020) |
+| Dynamics | `velocity_mean`, `velocity_std` |
+| Structure | `repetition_short/mid/long` (2/4/8-second stretches whose pitch-class content repeats an earlier one), `melody_ngram_repeat` (top-line interval patterns that recur), `max_loop_s` (longest near-identical stretch: a stuck model) |
+| Validity (per file) | too few notes, unreadable, out-of-range, zero-length, over-8-second and duplicated notes |
+
+Outputs:
+- `quality_samples.csv`: per sample, the mean of its clips plus validity.
+- `quality_summary.csv`: per run × composer (× guidance) and a pooled `all` row per run (also the row for unconditional models). It has:
+  - means of each measurement;
+  - `oa_<measure>`: overlap (0–1) of the run's distribution with the real composer's (kernel density estimates, as in Yang & Lerch 2020), and `kl_<measure>`;
+  - group averages `oa_pitch/rhythm/dynamics/structure` and `oa_mean`;
+  - `pch_js`: pitch-class profile distance;
+  - `real_*`: the same numbers for an equal number of real **test** clips against the train clips, i.e. what genuine unseen music scores.
+- `reference_stats.csv`: real means per composer.
+
+Notes: overlaps compare feature distributions directly (not the intra/inter-set distance version of Yang & Lerch). Groove uses each file's own bars, so it is only comparable between outputs with the same kind of bars. A group needs `--min-compare` clips (default 10) before its distributions are compared.
+
+## Listening test
+
+`listening.py make` builds a blind set from any runs: `--per-group` samples per run × composer (× guidance) plus real MAESTRO test excerpts as controls, all cut to `--seconds`, shuffled, renamed `clip_001`… and optionally rendered to WAV (`--render`, needs fluidsynth). It writes `key.csv` (keep it from listeners), `responses_template.csv` (`clip_id, rater, guessed_composer, quality_1to5, comment`) and `instructions.md`. `listening.py score` combines the filled templates into:
+- `listening_runs.csv`: listener composer accuracy and mean quality (95% interval) per run;
+- `listening_agreement.csv`: agreement between raters;
+- `listening_correlations.csv`: Spearman correlations between listener ratings and each quality measurement (per clip), between listener accuracy and the evaluator's `p_requested` (per clip), and between listener and evaluator accuracy (per run). These show which automatic measurements the listeners agree with.
+
+Both were tested on synthetic music with known flaws: a looping model is flagged by the structure measures, flat dynamics by the dynamics overlap, broken files by validity, and a well-formed model scores like real held-out music.
+
 ## Tested
 
 On a synthetic dataset with composer-specific register, scale and rhythm, using the feature embedder:
