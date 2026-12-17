@@ -36,10 +36,16 @@ class Reference:
         order = [list(self.probe.classes_).index(c) for c in self.names]
         return p[:, order]
 
-    def knn_share(self, e, k=10):
-        sims = l2n(np.atleast_2d(e)) @ self.unit.T
+    def knn_share(self, e, k=10, only=None):
+        """Share of the k nearest real clips per label. `only`: restrict the neighbours to
+        clips of these labels (e.g. the named composers, so "other" can't absorb a sample)."""
+        unit, labels = self.unit, self.labels
+        if only is not None:
+            m = np.isin(labels, list(only))
+            unit, labels = unit[m], labels[m]
+        sims = l2n(np.atleast_2d(e)) @ unit.T
         idx = np.argsort(-sims, axis=1)[:, :k]
-        lab = self.labels[idx]
+        lab = labels[idx]
         return np.stack([(lab == c).mean(1) for c in self.names], axis=1)
 
     def centroid_cos(self, e):

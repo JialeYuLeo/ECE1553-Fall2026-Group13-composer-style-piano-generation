@@ -16,6 +16,15 @@ run x composer [x guidance], where a run is the folder holding the manifest) wit
   centroid_cos  mean cosine to the requested composer's centroid
   frechet       Fréchet distance to real clips of that composer, and real_frechet, the
                 distance between real test and real train clips at the same n
+  probe_acc_named, knn_acc_named
+                for named composers only: the requested composer is the most likely of the
+                four named ones (probe), or the most common among the 10 nearest clips of the
+                named composers (kNN). "other" can't absorb a sample that looks unlike all
+                real music, so unfamiliar output isn't counted as a wrong composer.
+                Chance = 25%.
+
+Samples are normalised with the reference's view (canonical.py: performance, notes or grid)
+before they are embedded, so every model is judged in the same form as the real music.
 """
 from __future__ import annotations
 
@@ -26,6 +35,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .canonical import canonicalize
 from .clips import clip_midi, resolve_midi
 from .core import Reference, frechet
 from .embedders import make_embedder
@@ -47,6 +57,10 @@ def main(argv=None):
     tr, te = np.load(ref_dir / "emb_train.npz"), np.load(ref_dir / "emb_test.npz")
     embedder = make_embedder(str(tr["embedder"]))
     clip_seconds = float(tr["clip_seconds"])
+    view = str(tr["view"]) if "view" in tr else "performance"
+    print(f"view: {view}")
+    NAMED = [c for c in LABELS if c != "other"]
+    ni = [LABELS.index(c) for c in NAMED]
     ref = Reference(tr["emb"], tr["labels"], tr["pieces"], LABELS)
 
     rows, embs = [], []
@@ -57,8 +71,15 @@ def main(argv=None):
                 lab = to_label(r.composer)
                 if lab not in LABELS:
                     continue
-                clips = clip_midi(resolve_midi(r.midi_path, m), tmp, clip_seconds, a.max_clips,
-                                  min_notes=a.min_notes, prefix=Path(r.midi_path).stem)
+                k = len(rows)
+                src = resolve_midi(r.midi_path, m)
+                try:
+                    src = canonicalize(src, Path(tmp) / "canon" / f"{k}.mid", view)
+                    clips = clip_midi(src, tmp, clip_seconds, a.max_clips,
+                                      min_notes=a.min_notes, prefix=Path(r.midi_path).stem)
+                except Exception as err:                      # unreadable file: skipped below
+                    print(f"skip {src}: {err}")
+                    clips = []
                 if not clips:
                     rows.append({"manifest": m, "run": Path(m).parent.name,
                                  "sample_id": getattr(r, "sample_id", r.midi_path),
@@ -68,6 +89,7 @@ def main(argv=None):
                     continue
                 e = np.mean([embedder.embed(c) for c in clips], axis=0)
                 prob = ref.probe_proba(e)[0]; knn = ref.knn_share(e)[0]; cen = ref.centroid_cos(e)[0]
+                knn_n = ref.knn_share(e, only=NAMED)[0]
                 i = LABELS.index(lab)
                 rows.append({"manifest": m, "run": Path(m).parent.name,
                              "sample_id": getattr(r, "sample_id", r.midi_path),
@@ -76,6 +98,8 @@ def main(argv=None):
                              "status": "ok", "predicted": LABELS[int(prob.argmax())],
                              "p_requested": float(prob[i]),
                              "knn_predicted": LABELS[int(knn.argmax())],
+                             "predicted_named": NAMED[int(prob[ni].argmax())],
+                             "knn_predicted_named": NAMED[int(knn_n[ni].argmax())],
                              "centroid_cos": float(cen[i]),
                              **{f"p_{c}": float(prob[j]) for j, c in enumerate(LABELS)}})
                 embs.append((len(rows) - 1, e))
@@ -99,6 +123,9 @@ def main(argv=None):
                     "p_requested": float(g["p_requested"].mean()),
                     "knn_acc": float((g["knn_predicted"] == lab).mean()),
                     "centroid_cos": float(g["centroid_cos"].mean())})
+        if lab in NAMED:
+            rec.update({"probe_acc_named": float((g["predicted_named"] == lab).mean()),
+                        "knn_acc_named": float((g["knn_predicted_named"] == lab).mean())})
         if n >= a.min_frechet_n:
             rng = np.random.default_rng(0)
             rec["frechet"] = frechet(ge[rng.choice(len(ge), n, replace=False)], real)
@@ -106,6 +133,7 @@ def main(argv=None):
             rec["frechet_n"] = n
         summary.append(rec)
     Sm = pd.DataFrame(summary)
+    Sm.insert(0, "view", view)
     Sm.to_csv(out / "summary.csv", index=False)
     with pd.option_context("display.width", 200, "display.max_columns", 20):
         print(Sm.round(3).to_string(index=False))

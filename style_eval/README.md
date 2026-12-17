@@ -40,6 +40,28 @@ python -m style_eval.score --reference style_ref --manifest perf_test/*/manifest
 
 Variants: `resaved` (unchanged; control for the MIDI round trip), `flatvel` (every note at velocity 64, as `gnm/midi.py` writes), `snapped` (note starts and ends on a grid of `--grid-div` steps per beat; 4 = 16ths) and `flatvel_snapped` (both). If style accuracy holds up without dynamics and timing, it comes from the notes. The notebook's last section runs this and summarises it.
 
+## Views: judging every model on equal terms
+
+The reference is real MAESTRO **performances**, so a model that writes MIDI differently (one velocity, notes on a timing grid, no pedal: GnM, the VAE, most piano-roll/diffusion models) looks unlike real music whatever its notes are, and the probe pushes it into "Other". `--view` on `build.py` and `quality.py build` normalises the real reference, and `score.py` / `quality.py score` then normalise every generated file the same way (`canonical.py`):
+
+| View | Real reference and generated files | Removes the advantage of |
+|---|---|---|
+| `performance` (default) | as written | nothing (original behaviour) |
+| `notes` | sustain pedal written into note lengths, pedal/controller messages dropped, every note velocity 64 | dynamics and pedalling |
+| `grid` | `notes` + note starts and ends on a 125 ms grid (a 16th at MAESTRO's nominal 120 BPM, the coarsest grid any of the team's models uses) | also fine timing |
+
+```sh
+python -m style_eval.build --data-root . --out style_ref_notes --view notes
+python -m style_eval.score --reference style_ref_notes --manifest <runs> --out style_report_notes   # view comes from the reference
+python -m style_eval.quality build --data-root . --out quality_ref_notes --view notes
+```
+
+Report all three. A model's drop from `performance` to `notes` is what dynamics and pedal were worth to it; from `notes` to `grid`, what fine timing was worth. A ranking that holds in every view does not depend on output format. In `notes`/`grid` the quality dynamics group is left out (constant by construction), and the pedal no longer biases the note-length, polyphony and silence measures. `validation.json` reports real-music accuracy per view, i.e. how much composer information the normalisation leaves.
+
+`score.py` also reports **`probe_acc_named` / `knn_acc_named`**: for named-composer requests, the prediction is the most likely of the four named composers (probe) or the most common among the 10 nearest clips of named composers (kNN). Chance is 25%, and output that looks unlike all real music is no longer counted as "Other".
+
+Tested on synthetic music: a copy of a model's output with one velocity and grid timing (the VAE's format) scored 20% vs 87% for the original in the `performance` view, 73% vs 90% in `notes` and 83% vs 80% in `grid`; the quality measures behave the same way, and a looping or broken model stays low in every view.
+
 ## Music quality
 
 `quality.py` measures how well-formed generated music is by comparing it with **real MAESTRO music of the same composer**. It takes the same input as the style scores (any `manifest.csv` with `composer` and `midi_path`), so every model in the project is measured the same way, and cuts samples into the same 30-second clips.

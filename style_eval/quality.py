@@ -41,6 +41,13 @@ score writes
         value genuine unseen music of that composer gets. Validity rates per group.
   reference_stats.csv  mean of each feature for the real music of every composer
 
+Views (--view at build time; scoring uses the reference's view, see canonical.py): with
+`notes` or `grid`, the real reference and every generated file get the sustain pedal written
+into note lengths and one velocity (and, for `grid`, timing on a 125 ms grid) before they are
+measured. Models are then compared on the same footing whatever MIDI they write, the pedal
+no longer biases note length / polyphony / silence, and the dynamics group is left out (it is
+constant by construction). Validity is always checked on the original file.
+
 Groove depends on the file's own bars. MAESTRO performances and models trained on them
 (REMI on the nominal 120 BPM grid) use clock bars, re-timed or score-like models use
 musical bars, so compare groove only between outputs with the same kind of bars.
@@ -55,6 +62,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .canonical import VIEWS, canonicalize
 from .clips import clip_midi, resolve_midi
 from .labels import LABELS, to_label
 
@@ -76,6 +84,12 @@ GROUPS = {
     "structure": ["repetition_short", "repetition_mid", "repetition_long", "melody_ngram_repeat",
                   "max_loop_s"],
 }
+def active_features(view: str) -> list[str]:
+    """Measurements compared with the real distribution in this view (dynamics are constant
+    outside the performance view)."""
+    return FEATURES if view == "performance" else [f for f in FEATURES if f not in GROUPS["dynamics"]]
+
+
 VALIDITY = ["n_notes", "duration_s", "too_few_notes", "out_of_range_share", "zero_length_share",
             "long_note_share", "duplicate_share", "unreadable"]
 
@@ -308,10 +322,10 @@ def js_bits(a, b):
     return 0.5 * kl(a, m) + 0.5 * kl(b, m)
 
 
-def compare(gen: pd.DataFrame, real: pd.DataFrame) -> dict:
+def compare(gen: pd.DataFrame, real: pd.DataFrame, features=FEATURES) -> dict:
     out = {}
     oas, kls = [], []
-    for f in FEATURES:
+    for f in features:
         oa, kl = overlap_kl(gen[f], real[f])
         out[f"oa_{f}"], out[f"kl_{f}"] = oa, kl
         if np.isfinite(oa):
@@ -319,7 +333,7 @@ def compare(gen: pd.DataFrame, real: pd.DataFrame) -> dict:
     out["oa_mean"] = float(np.mean(oas)) if oas else np.nan
     out["kl_mean"] = float(np.mean(kls)) if kls else np.nan
     for grp, fs in GROUPS.items():
-        v = [out[f"oa_{f}"] for f in fs if np.isfinite(out[f"oa_{f}"])]
+        v = [out[f"oa_{f}"] for f in fs if f"oa_{f}" in out and np.isfinite(out[f"oa_{f}"])]
         out[f"oa_{grp}"] = float(np.mean(v)) if v else np.nan
     gp = np.mean(np.stack(gen["_pch"].map(np.asarray)), 0)
     rp = np.mean(np.stack(real["_pch"].map(np.asarray)), 0)
@@ -327,12 +341,13 @@ def compare(gen: pd.DataFrame, real: pd.DataFrame) -> dict:
     return out
 
 
-def real_baseline(test: pd.DataFrame, train: pd.DataFrame, n: int, draws: int = 5, seed: int = 0) -> dict:
+def real_baseline(test: pd.DataFrame, train: pd.DataFrame, n: int, draws: int = 5, seed: int = 0,
+                  features=FEATURES) -> dict:
     """The same comparison for n real test clips against the train clips, averaged over draws."""
     rng = np.random.default_rng(seed)
     if len(test) < 2 or n < 2:
         return {}
-    res = [compare(test.iloc[rng.choice(len(test), min(n, len(test)), replace=False)], train)
+    res = [compare(test.iloc[rng.choice(len(test), min(n, len(test)), replace=False)], train, features)
            for _ in range(draws)]
     keys = ["oa_mean", "kl_mean", "pch_js"] + [f"oa_{g}" for g in GROUPS]
     return {f"real_{k}": float(np.nanmean([r[k] for r in res])) for k in keys}
@@ -355,6 +370,9 @@ def build(a):
         for split in ("train", "test"):
             f = out / f"features_{split}.json"
             if f.exists():
+                cached = json.loads(f.read_text()).get("view", "performance")
+                if cached != a.view:
+                    raise SystemExit(f"{f} was built with --view {cached}; use another --out for {a.view}")
                 print(f"{f} exists; reusing")
                 continue
             df = pd.read_csv(root / "data" / "processed" / f"{split}.csv", encoding="utf-8-sig")
@@ -365,12 +383,13 @@ def build(a):
                 lab = to_label(r.composer)
                 if lab not in LABELS:
                     continue
-                clips = clip_midi(root / r.midi_path, Path(tmp) / split, a.clip_seconds, a.max_clips,
+                src = canonicalize(root / r.midi_path, Path(tmp) / "canon" / f"{r.sample_id}.mid", a.view)
+                clips = clip_midi(src, Path(tmp) / split, a.clip_seconds, a.max_clips,
                                   prefix=r.sample_id)
                 rows += _feature_rows(clips, {"label": lab, "piece": r.sample_id})
                 if (i + 1) % 100 == 0:
                     print(f"  {split}: {i + 1}/{len(df)} pieces, {len(rows)} clips", flush=True)
-            f.write_text(json.dumps({"clip_seconds": a.clip_seconds, "rows": rows}))
+            f.write_text(json.dumps({"clip_seconds": a.clip_seconds, "view": a.view, "rows": rows}))
             print(f"{split}: {len(rows)} clips -> {f}")
     tr = _load_ref(out, "train")
     stats = tr.groupby("label")[FEATURES].mean().round(4)
@@ -386,7 +405,10 @@ def _load_ref(ref_dir, split):
 
 def score(a):
     ref = Path(a.reference)
-    clip_seconds = json.loads((ref / "features_train.json").read_text())["clip_seconds"]
+    meta_ref = json.loads((ref / "features_train.json").read_text())
+    clip_seconds, view = meta_ref["clip_seconds"], meta_ref.get("view", "performance")
+    feats_used = active_features(view)
+    print(f"view: {view}")
     tr, te = _load_ref(ref, "train"), _load_ref(ref, "test")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -403,9 +425,14 @@ def score(a):
                         "sample_id": sid, "requested": lab, "guidance": g}
                 path = resolve_midi(r.midi_path, m)
                 val = file_validity(path, a.min_notes)
-                clips = [] if val["unreadable"] or val["too_few_notes"] else \
-                    clip_midi(path, Path(tmp) / run, clip_seconds, a.max_clips,
-                              min_notes=a.min_notes, prefix=f"{run}_{i}")
+                clips = []
+                if not (val["unreadable"] or val["too_few_notes"]):
+                    try:
+                        src = canonicalize(path, Path(tmp) / "canon" / run / f"{i}.mid", view)
+                        clips = clip_midi(src, Path(tmp) / run, clip_seconds, a.max_clips,
+                                          min_notes=a.min_notes, prefix=f"{run}_{i}")
+                    except Exception as err:
+                        print(f"skip {path}: {err}")
                 rows = _feature_rows(clips, meta)
                 clip_rows += rows
                 feats = pd.DataFrame(rows)[FEATURES].mean().to_dict() if rows else {k: np.nan for k in FEATURES}
@@ -430,8 +457,8 @@ def score(a):
         if len(c_grp):
             rec.update({f: float(c_grp[f].mean()) for f in FEATURES})
         if len(c_grp) >= a.min_compare and len(real_tr):
-            rec.update(compare(c_grp, real_tr))
-            rec.update(real_baseline(real_te, real_tr, len(c_grp)))
+            rec.update(compare(c_grp, real_tr, feats_used))
+            rec.update(real_baseline(real_te, real_tr, len(c_grp), features=feats_used))
         summary.append(rec)
 
     for k, s_grp in S.groupby(keys, dropna=False):
@@ -453,6 +480,7 @@ def score(a):
             [(C[c].isna() & pd.isna(v)) | (C[c] == v) for c, v in rec.items() if c != "requested"])
         add(rec, s_grp, C[mask] if not C.empty else C, tr, te)
     Sm = pd.DataFrame(summary)
+    Sm.insert(0, "view", view)
     Sm.to_csv(out / "quality_summary.csv", index=False)
     stats = tr.groupby("label")[FEATURES].mean()
     stats.loc["all"] = tr[FEATURES].mean()
@@ -473,6 +501,8 @@ def main(argv=None):
     b.add_argument("--clip-seconds", type=float, default=30.0)
     b.add_argument("--max-clips", type=int, default=8, help="clips per performance")
     b.add_argument("--max-pieces", type=int, default=0, help="debug: pieces per label per split")
+    b.add_argument("--view", choices=VIEWS, default="performance",
+                   help="normalise clips first (canonical.py); use a separate --out per view")
     s = sub.add_parser("score", help="measure generated runs")
     s.add_argument("--reference", required=True, help="folder written by `build`")
     s.add_argument("--manifest", nargs="+", required=True)
