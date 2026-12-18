@@ -25,8 +25,9 @@ It uses the three composers supported by both the released GnM checkpoint
 and the transformer, with 7 Bach, 7 Beethoven and 6 Chopin clips per model.
 The expressive variants share a checkpoint. `k4` selects among four candidates
 and `p4` prompts with four validation bars. Update the checkpoint paths in the
-notebook to match your Drive runs. Prompting requires the expressive
-preprocessing cache from training.
+notebook to match your Drive runs. Prompting prefers the expressive
+preprocessing cache and falls back to shared validation tokens if it is missing.
+The notebook prints which prompt source it selected.
 
 For evaluation, pass each model's manifest separately so the scorer groups
 models correctly. From the repo root, with the Drive mounted and a built
