@@ -31,6 +31,7 @@ from .canonical import VIEWS, canonicalize
 from .clips import clip_midi
 from .core import Reference, piece_vote
 from .embedders import make_embedder
+from .fmd import build_reference as build_fmd_reference
 from .labels import LABELS, to_label
 
 
@@ -61,9 +62,15 @@ def main(argv=None):
     p.add_argument("--max-pieces", type=int, default=0, help="debug: pieces per label per split")
     p.add_argument("--view", choices=VIEWS, default="performance",
                    help="normalise clips first (canonical.py); use a separate --out per view")
+    p.add_argument("--fmd-reference", action="store_true",
+                   help="also write persistent 30-second MAESTRO train/test MIDI clips for official FMD")
     a = p.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    if a.fmd_reference:
+        print("Writing official FMD MIDI reference clips (CLaMP 2 can use these folders directly).")
+        build_fmd_reference(a.data_root, out / "fmd_reference", a.clip_seconds,
+                            a.max_clips, a.view)
     embedder = make_embedder(a.embedder)
 
     with tempfile.TemporaryDirectory() as tmp:

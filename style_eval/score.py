@@ -14,8 +14,9 @@ run x composer [x guidance], where a run is the folder holding the manifest) wit
   p_requested   mean probe probability of the requested composer
   knn_acc       same as probe_acc, using the 10 nearest real clips
   centroid_cos  mean cosine to the requested composer's centroid
-  frechet       Fréchet distance to real clips of that composer, and real_frechet, the
-                distance between real test and real train clips at the same n
+  aria_frechet  secondary Fréchet distance in Aria space (legacy diagnostic)
+  fmd_clamp2_oas official CLaMP 2 / OAS FMD to real clips; real_fmd_clamp2_oas is
+                the equal-count real-test vs real-train baseline (with --fmd)
   probe_acc_named, knn_acc_named
                 for named composers only: the requested composer is the most likely of the
                 four named ones (probe), or the most common among the 10 nearest clips of the
@@ -29,8 +30,11 @@ before they are embedded, so every model is judged in the same form as the real 
 from __future__ import annotations
 
 import argparse
+import json
+import shutil
 import tempfile
 from pathlib import Path
+from importlib.metadata import PackageNotFoundError, version
 
 import numpy as np
 import pandas as pd
@@ -39,6 +43,7 @@ from .canonical import canonicalize
 from .clips import clip_midi, resolve_midi
 from .core import Reference, frechet
 from .embedders import make_embedder
+from .fmd import score_composer_sanity, score_group as score_fmd_group
 from .labels import LABELS, to_label
 
 
@@ -51,6 +56,9 @@ def main(argv=None):
     p.add_argument("--min-notes", type=int, default=10)
     p.add_argument("--min-frechet-n", type=int, default=20,
                    help="only report Fréchet distances with at least this many samples per group")
+    p.add_argument("--fmd", action="store_true",
+                   help="also report official CLaMP 2 / OAS FMD and a matched real-vs-real baseline")
+    p.add_argument("--fmd-reference", help="folder with fmd_reference/{train,test}/<composer> MIDI clips; built with style_eval.build --fmd-reference")
     a = p.parse_args(argv)
     ref_dir, out = Path(a.reference), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -62,8 +70,35 @@ def main(argv=None):
     NAMED = [c for c in LABELS if c != "other"]
     ni = [LABELS.index(c) for c in NAMED]
     ref = Reference(tr["emb"], tr["labels"], tr["pieces"], LABELS)
+    if a.fmd and not a.fmd_reference:
+        a.fmd_reference = str(ref_dir / "fmd_reference")
+    fmd_metric = None
+    fmd_root = Path(a.fmd_reference) if a.fmd else None
+    if a.fmd:
+        if not (fmd_root / "train").is_dir() or not (fmd_root / "test").is_dir():
+            raise SystemExit("FMD clips are missing. Rebuild the reference with --fmd-reference.")
+        try:
+            from frechet_music_distance import FrechetMusicDistance
+        except ImportError as exc:
+            raise SystemExit("Official FMD requires frechet-music-distance; install it from requirements.txt") from exc
+        fmd_metric = FrechetMusicDistance(feature_extractor="clamp2", gaussian_estimator="oas", verbose=True)
+        score_composer_sanity(fmd_metric, fmd_root, out / "fmd_validation.csv")
+        try:
+            package_version = version("frechet-music-distance")
+        except PackageNotFoundError:
+            package_version = "unknown"
+        (out / "fmd_config.json").write_text(json.dumps({
+            "package": "frechet-music-distance", "package_version": package_version,
+            "feature_extractor": "clamp2", "gaussian_estimator": "oas",
+            "clip_seconds": clip_seconds, "view": view, "baseline_seed": 0,
+            "train_clips_by_composer": {
+                c: len(list((fmd_root / "train" / c).glob("*.mid"))) for c in LABELS},
+        }, indent=2))
 
-    rows, embs = [], []
+    rows, embs, fmd_clips = [], [], {}
+    fmd_out = out / "fmd_generated"
+    if a.fmd and fmd_out.exists():
+        shutil.rmtree(fmd_out)
     with tempfile.TemporaryDirectory() as tmp:
         for m in a.manifest:
             df = pd.read_csv(m, keep_default_na=False)   # keep the composer "None" as text
@@ -88,6 +123,16 @@ def main(argv=None):
                                  "requested": lab, "status": "too few notes"})
                     continue
                 e = np.mean([embedder.embed(c) for c in clips], axis=0)
+                row_index = len(rows)
+                if a.fmd:
+                    run_name = Path(m).parent.name
+                    clip_dir = fmd_out / run_name / lab / f"sample_{row_index:06d}"
+                    clip_dir.mkdir(parents=True, exist_ok=True)
+                    fmd_clips[row_index] = []
+                    for ci, clip in enumerate(clips):
+                        target = clip_dir / f"clip_{ci:02d}.mid"
+                        shutil.copy2(clip, target)
+                        fmd_clips[row_index].append(target)
                 prob = ref.probe_proba(e)[0]; knn = ref.knn_share(e)[0]; cen = ref.centroid_cos(e)[0]
                 knn_n = ref.knn_share(e, only=NAMED)[0]
                 i = LABELS.index(lab)
@@ -128,9 +173,18 @@ def main(argv=None):
                         "knn_acc_named": float((g["knn_predicted_named"] == lab).mean())})
         if n >= a.min_frechet_n:
             rng = np.random.default_rng(0)
-            rec["frechet"] = frechet(ge[rng.choice(len(ge), n, replace=False)], real)
-            rec["real_frechet"] = frechet(real_test[rng.choice(len(real_test), n, replace=False)], real)
-            rec["frechet_n"] = n
+            rec["aria_frechet"] = frechet(ge[rng.choice(len(ge), n, replace=False)], real)
+            rec["real_aria_frechet"] = frechet(real_test[rng.choice(len(real_test), n, replace=False)], real)
+            rec["aria_frechet_n"] = n
+        if a.fmd:
+            generated_paths = [path for sample_idx in g.index for path in fmd_clips.get(sample_idx, [])]
+            real_test_paths = sorted((fmd_root / "test" / lab).glob("*.mid"))
+            if generated_paths and real_test_paths:
+                rng = np.random.default_rng(0)
+                rec.update(score_fmd_group(fmd_metric, fmd_root / "train" / lab,
+                                           generated_paths, real_test_paths, rng))
+            else:
+                rec.update({"fmd_clamp2_oas": np.nan, "real_fmd_clamp2_oas": np.nan, "fmd_n": 0})
         summary.append(rec)
     Sm = pd.DataFrame(summary)
     Sm.insert(0, "view", view)

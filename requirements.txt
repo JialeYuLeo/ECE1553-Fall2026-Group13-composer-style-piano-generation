@@ -6,3 +6,4 @@ tqdm>=4.70.1
 notebook>=7.6.3
 ipykernel>=6.31.0
 ipython>=8.18.1
+frechet-music-distance==1.0.0

@@ -14,7 +14,8 @@ An independent judge of composer style for **any** model's generated MIDI. It sh
    | `probe` | P(composer) from a class-balanced logistic-regression probe |
    | `knn` | Composer of the 10 nearest real clips (cosine) |
    | `centroid` | Cosine similarity to the composer's mean embedding |
-   | `frechet` | Per composer, for a set of samples. Reported next to `real_frechet` (real test vs real train at the same n), because the value depends strongly on n. |
+   | `fmd_clamp2_oas` | Official FMD using CLaMP 2 embeddings and OAS covariance; reported next to `real_fmd_clamp2_oas`, a real test-vs-train baseline with the same test clip count. |
+   | `aria_frechet` | Legacy secondary Fréchet distance in the Aria embedding space. Do not compare its scale with FMD. |
 
 5. **Validation.** The evaluator is tested on real **test**-split pieces, which share no compositions with train (`validation.json`: clip and piece-vote accuracy, per-composer recall, confusion matrix). Report this next to any result on generated music.
 
@@ -23,9 +24,22 @@ An independent judge of composer style for **any** model's generated MIDI. It sh
 Use `colab_style_eval.ipynb`, or:
 
 ```sh
-python -m style_eval.build --data-root . --out style_ref --embedder aria
-python -m style_eval.score --reference style_ref --manifest <model A>/manifest.csv <model B>/manifest.csv --out report
+python -m style_eval.build --data-root . --out style_ref --embedder aria --fmd-reference
+python -m style_eval.score --reference style_ref --manifest <model A>/manifest.csv <model B>/manifest.csv --out report --fmd
 ```
+
+`--fmd-reference` writes persistent 30-second MAESTRO train/test MIDI clips under
+`style_ref/fmd_reference`. `--fmd` uses the official `frechet-music-distance` package with
+CLaMP 2 and OAS, and writes `fmd_clamp2_oas`, `real_fmd_clamp2_oas`, and `fmd_n` to
+`summary.csv`. The real baseline samples the same number of held-out test clips as the
+generated group, against the same full train reference used for every model. Scores below
+two clips are omitted. FMD is a distribution-level similarity measure, not a per-sample style
+accuracy or a direct measure of listening quality; it can only be compared across models
+with the same view, clip length, reference, extractor, estimator, and preprocessing.
+The scorer also writes `fmd_validation.csv`: real Bach test-vs-train compared with real
+Chopin test-vs-Bach train at an equal test clip count. If cross-composer distance is not
+larger than the same-composer baseline, CLaMP 2 has not shown useful separation on this
+dataset and its generated FMD values should not be presented as composer-style evidence.
 
 **Manifest format.** Any CSV with `composer` and `midi_path` columns. `model` and `guidance` columns are used for grouping if present. Composer names are normalised, so "Frédéric Chopin", "Chopin" and "chopin" are the same label. "None" (unconditioned samples) isn't scored.
 
