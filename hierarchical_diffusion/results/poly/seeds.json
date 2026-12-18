@@ -1,0 +1,688 @@
+[
+  {
+    "composer": "schubert",
+    "index": 1,
+    "bpm": 96,
+    "seed": 1001,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 2,
+    "bpm": 112,
+    "seed": 1002,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 3,
+    "bpm": 128,
+    "seed": 1003,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 4,
+    "bpm": 144,
+    "seed": 1004,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 5,
+    "bpm": 160,
+    "seed": 1005,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 6,
+    "bpm": 176,
+    "seed": 1006,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 7,
+    "bpm": 192,
+    "seed": 1007,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 8,
+    "bpm": 128,
+    "seed": 1008,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 9,
+    "bpm": 160,
+    "seed": 1009,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 10,
+    "bpm": 144,
+    "seed": 1010,
+    "rejected": "gap"
+  },
+  {
+    "composer": "schubert",
+    "index": 10,
+    "bpm": 144,
+    "seed": 11010,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 11,
+    "bpm": 96,
+    "seed": 1011,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 12,
+    "bpm": 112,
+    "seed": 1012,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 13,
+    "bpm": 128,
+    "seed": 1013,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 14,
+    "bpm": 144,
+    "seed": 1014,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 15,
+    "bpm": 160,
+    "seed": 1015,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 16,
+    "bpm": 176,
+    "seed": 1016,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 17,
+    "bpm": 192,
+    "seed": 1017,
+    "rejected": "gap"
+  },
+  {
+    "composer": "schubert",
+    "index": 17,
+    "bpm": 192,
+    "seed": 11017,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 18,
+    "bpm": 128,
+    "seed": 1018,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 19,
+    "bpm": 160,
+    "seed": 1019,
+    "rejected": null
+  },
+  {
+    "composer": "schubert",
+    "index": 20,
+    "bpm": 144,
+    "seed": 1020,
+    "rejected": "gap"
+  },
+  {
+    "composer": "schubert",
+    "index": 20,
+    "bpm": 144,
+    "seed": 11020,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 1,
+    "bpm": 96,
+    "seed": 2001,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 2,
+    "bpm": 112,
+    "seed": 2002,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 3,
+    "bpm": 128,
+    "seed": 2003,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 4,
+    "bpm": 144,
+    "seed": 2004,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 5,
+    "bpm": 160,
+    "seed": 2005,
+    "rejected": "voice crossing"
+  },
+  {
+    "composer": "beethoven",
+    "index": 5,
+    "bpm": 160,
+    "seed": 12005,
+    "rejected": "voice crossing"
+  },
+  {
+    "composer": "beethoven",
+    "index": 5,
+    "bpm": 160,
+    "seed": 22005,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 6,
+    "bpm": 176,
+    "seed": 2006,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 7,
+    "bpm": 192,
+    "seed": 2007,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 8,
+    "bpm": 128,
+    "seed": 2008,
+    "rejected": "gap"
+  },
+  {
+    "composer": "beethoven",
+    "index": 8,
+    "bpm": 128,
+    "seed": 12008,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 9,
+    "bpm": 160,
+    "seed": 2009,
+    "rejected": "gap"
+  },
+  {
+    "composer": "beethoven",
+    "index": 9,
+    "bpm": 160,
+    "seed": 12009,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 10,
+    "bpm": 144,
+    "seed": 2010,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 11,
+    "bpm": 96,
+    "seed": 2011,
+    "rejected": "voice crossing"
+  },
+  {
+    "composer": "beethoven",
+    "index": 11,
+    "bpm": 96,
+    "seed": 12011,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 12,
+    "bpm": 112,
+    "seed": 2012,
+    "rejected": "gap"
+  },
+  {
+    "composer": "beethoven",
+    "index": 12,
+    "bpm": 112,
+    "seed": 12012,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 13,
+    "bpm": 128,
+    "seed": 2013,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 14,
+    "bpm": 144,
+    "seed": 2014,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 15,
+    "bpm": 160,
+    "seed": 2015,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 16,
+    "bpm": 176,
+    "seed": 2016,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 17,
+    "bpm": 192,
+    "seed": 2017,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 18,
+    "bpm": 128,
+    "seed": 2018,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 19,
+    "bpm": 160,
+    "seed": 2019,
+    "rejected": null
+  },
+  {
+    "composer": "beethoven",
+    "index": 20,
+    "bpm": 144,
+    "seed": 2020,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 1,
+    "bpm": 96,
+    "seed": 3001,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 2,
+    "bpm": 112,
+    "seed": 3002,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 3,
+    "bpm": 128,
+    "seed": 3003,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 4,
+    "bpm": 144,
+    "seed": 3004,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 5,
+    "bpm": 160,
+    "seed": 3005,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 6,
+    "bpm": 176,
+    "seed": 3006,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 7,
+    "bpm": 192,
+    "seed": 3007,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 8,
+    "bpm": 128,
+    "seed": 3008,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 9,
+    "bpm": 160,
+    "seed": 3009,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 10,
+    "bpm": 144,
+    "seed": 3010,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 11,
+    "bpm": 96,
+    "seed": 3011,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 12,
+    "bpm": 112,
+    "seed": 3012,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 13,
+    "bpm": 128,
+    "seed": 3013,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 14,
+    "bpm": 144,
+    "seed": 3014,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 15,
+    "bpm": 160,
+    "seed": 3015,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 16,
+    "bpm": 176,
+    "seed": 3016,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 17,
+    "bpm": 192,
+    "seed": 3017,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 18,
+    "bpm": 128,
+    "seed": 3018,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 19,
+    "bpm": 160,
+    "seed": 3019,
+    "rejected": null
+  },
+  {
+    "composer": "chopin",
+    "index": 20,
+    "bpm": 144,
+    "seed": 3020,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 1,
+    "bpm": 96,
+    "seed": 4001,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 1,
+    "bpm": 96,
+    "seed": 14001,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 1,
+    "bpm": 96,
+    "seed": 24001,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 2,
+    "bpm": 112,
+    "seed": 4002,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 3,
+    "bpm": 128,
+    "seed": 4003,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 4,
+    "bpm": 144,
+    "seed": 4004,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 5,
+    "bpm": 160,
+    "seed": 4005,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 6,
+    "bpm": 176,
+    "seed": 4006,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 7,
+    "bpm": 192,
+    "seed": 4007,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 8,
+    "bpm": 128,
+    "seed": 4008,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 9,
+    "bpm": 160,
+    "seed": 4009,
+    "rejected": "gap"
+  },
+  {
+    "composer": "bach",
+    "index": 9,
+    "bpm": 160,
+    "seed": 14009,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 10,
+    "bpm": 144,
+    "seed": 4010,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 11,
+    "bpm": 96,
+    "seed": 4011,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 11,
+    "bpm": 96,
+    "seed": 14011,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 12,
+    "bpm": 112,
+    "seed": 4012,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 12,
+    "bpm": 112,
+    "seed": 14012,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 12,
+    "bpm": 112,
+    "seed": 24012,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 12,
+    "bpm": 112,
+    "seed": 34012,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 13,
+    "bpm": 128,
+    "seed": 4013,
+    "rejected": "gap"
+  },
+  {
+    "composer": "bach",
+    "index": 13,
+    "bpm": 128,
+    "seed": 14013,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 14,
+    "bpm": 144,
+    "seed": 4014,
+    "rejected": "sparse"
+  },
+  {
+    "composer": "bach",
+    "index": 14,
+    "bpm": 144,
+    "seed": 14014,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 15,
+    "bpm": 160,
+    "seed": 4015,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 16,
+    "bpm": 176,
+    "seed": 4016,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 17,
+    "bpm": 192,
+    "seed": 4017,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 18,
+    "bpm": 128,
+    "seed": 4018,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 19,
+    "bpm": 160,
+    "seed": 4019,
+    "rejected": null
+  },
+  {
+    "composer": "bach",
+    "index": 20,
+    "bpm": 144,
+    "seed": 4020,
+    "rejected": null
+  }
+]
