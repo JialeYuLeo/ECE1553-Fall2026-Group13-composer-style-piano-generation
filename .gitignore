@@ -14,3 +14,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Inference outputs and local checkpoints
+/generated_final_inference/
+/runs/
+/data/processed_expressive/
+/.gnm_inference_assets/
+/local_ece1553/
+/external/
