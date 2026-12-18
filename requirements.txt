@@ -1,2 +1,16 @@
+# Shared data and notebooks
 pandas>=2.3.3
 notebook>=7
+
+# Piano models and MIDI
+torch>=2.1
+numpy
+scipy
+symusic>=0.6
+pretty_midi
+librosa>=0.10
+
+# Voice separation
+numba
+scikit-learn==1.7.2
+threadpoolctl

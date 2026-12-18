@@ -15,6 +15,20 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 
-# Training runs and generated samples
-/runs/
+# Training runs
+# Only the five files needed for vae_v1 inference are shared.
+/runs/**
+!/runs/vae/
+!/runs/vae/vae_v1/
+!/runs/vae/vae_v1/config.json
+!/runs/vae/vae_v1/codec/
+!/runs/vae/vae_v1/codec/best.pt
+!/runs/vae/vae_v1/melody/
+!/runs/vae/vae_v1/melody/best.pt
+!/runs/vae/vae_v1/accompaniment/
+!/runs/vae/vae_v1/accompaniment/best.pt
+!/runs/vae/vae_v1/pedal/
+!/runs/vae/vae_v1/pedal/best.pt
+# Generated samples and candidate MIDI
 /generated/
+/reviews/
