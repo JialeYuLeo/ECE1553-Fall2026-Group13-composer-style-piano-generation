@@ -1,6 +1,6 @@
 {
   "seed": 1553,
-  "exclude_shared_titles": false,
+  "exclude_shared_titles": true,
   "dim": 32,
   "width": 256,
   "batch": 64,
