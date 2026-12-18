@@ -1,6 +1,6 @@
 # Official GnM baseline
 
-For the full Google Colab workflow, use [gnm_colab.ipynb](./gnm_colab.ipynb). It generates both variants, trims MIDI to exactly 30 seconds, and saves samples/manifests to `My Drive/ECE1553/generated/gnm_baseline` and `My Drive/ECE1553/generated/gnm_baseline_w_maestro`.
+For the full Google Colab workflow, use [gnm_colab.ipynb](./gnm_colab.ipynb). It retries short generations until it has exactly 20 saved MIDI samples of 30 seconds per supported composer, then writes samples/manifests to `My Drive/ECE1553/generated/gnm_baseline` and `My Drive/ECE1553/generated/gnm_baseline_w_maestro`.
 
 This folder documents the two GnM runs to compare with the project models. The
 project's own GnM implementation is not used by these runs. Both use the
