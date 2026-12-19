@@ -6,19 +6,16 @@ ECE1553, Fall 2026, Group 13.
 
 ## Listen
 
-One 30-second piece in the style of Chopin from each model with trained weights in this repository. Open a link and download the file to play it.
+One 30-second piece in the style of Chopin from each model with trained weights in this repository.
 
-| Model | Audio |
-|---|---|
-| VAE | [vae_chopin.mp3](samples/vae_chopin.mp3) |
-
+**VAE**
 https://github.com/user-attachments/assets/fc198bd1-c6ef-4d3b-9663-217bf4eb2760
 
 
+**Hierarchical diffusion**
 https://github.com/user-attachments/assets/45b51fc1-b175-4fe7-af14-2756765ba21f
 
-
-| Hierarchical diffusion | [chopin.mp3](hierarchical_diffusion/results/poly/audio/chopin.mp3) |
+One 30-second piece in the style of Chopin from each model with trained weights in this repository. Open a link and download the file to play it.
 
 ## Table of contents
 
