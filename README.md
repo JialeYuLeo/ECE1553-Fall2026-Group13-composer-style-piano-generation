@@ -4,6 +4,15 @@ Three generative models write solo piano music in the style of **Bach, Beethoven
 
 ECE1553, Fall 2026, Group 13.
 
+## Listen
+
+One 30-second piece in the style of Chopin from each model with trained weights in this repository. Open a link and download the file to play it.
+
+| Model | Audio |
+|---|---|
+| VAE | [vae_chopin.mp3](samples/vae_chopin.mp3) |
+| Hierarchical diffusion | [chopin.mp3](hierarchical_diffusion/results/poly/audio/chopin.mp3) |
+
 ## Table of contents
 
 1. [Models](#1-models)
@@ -39,50 +48,48 @@ We tested this with Python 3.12. The VAE and the hierarchical diffusion model ge
 
 ## 3. Demo
 
-[hierarchical_diffusion/main.ipynb](hierarchical_diffusion/main.ipynb) takes a composer, a seed and a tempo, writes a 30-second clip and draws its notes. It needs no dataset and no GPU.
+Each model has a notebook. The VAE and the hierarchical diffusion model come with trained weights, so their notebooks run without the dataset or a GPU.
+
+| Model | Notebook | Input | Output |
+|---|---|---|---|
+| Transformer | [colab_train.ipynb](transformer/colab_train.ipynb) (Google Colab, trains first) | Composer, number of bars, guidance strength | MIDI files and `manifest.csv` |
+| VAE | [vae_main.ipynb](vae/vae_main.ipynb) | Seed | 20 MIDI files for each composer and `manifest.csv` in `generated/vae_v1/` |
+| Hierarchical diffusion | [main.ipynb](hierarchical_diffusion/main.ipynb) | Composer, seed, tempo | One MIDI file in `generated/hierarchical_diffusion/` and a plot of its notes |
+
+For example:
 
 ```sh
-jupyter notebook hierarchical_diffusion/main.ipynb
+jupyter notebook vae/vae_main.ipynb
 ```
-
-Or generate a clip from the command line:
-
-```sh
-python -m hierarchical_diffusion.generate --composer chopin --seed 42 --bpm 128
-```
-
-| | |
-|---|---|
-| **Input** | `composer = chopin`, `seed = 42`, `bpm = 128` |
-| **Output** | `generated/hierarchical_diffusion/chopin_128bpm_42.mid` |
-
-Sample outputs: [Bach](hierarchical_diffusion/results/poly/audio/bach.mp3), [Beethoven](hierarchical_diffusion/results/poly/audio/beethoven.mp3), [Chopin](hierarchical_diffusion/results/poly/audio/chopin.mp3), [Schubert](hierarchical_diffusion/results/poly/audio/schubert.mp3).
 
 ## 4. Usage
 
 Run all commands from the repository root. Generated music goes to `generated/`, which Git ignores.
 
-### Generate with the trained models
+### Generate music
 
 ```sh
-# Hierarchical diffusion: the 80 evaluation clips (20 per composer)
-python -m hierarchical_diffusion.generate --evaluation-set
+# Transformer: 20 pieces of 16 bars per composer, from a checkpoint you trained
+python -m transformer.generate --ckpt runs/transformer/best.pt --out generated/transformer --n-per-composer 20 --bars 16 --guidance 3
 
-# VAE: 20 pieces for each of the four composers and "other"
+# VAE: 20 pieces per composer
 python -m vae.train generate --run vae_v1
+
+# Hierarchical diffusion: one clip, or 20 clips per composer
+python -m hierarchical_diffusion.generate --composer chopin --seed 42 --bpm 128
+python -m hierarchical_diffusion.generate --evaluation-set
 ```
 
-[vae/main.ipynb](vae/main.ipynb) does the same for the VAE in a notebook.
+The Transformer and the VAE also write pieces for a fifth label, "other".
 
 ### Train from scratch
 
 Download the [dataset](#5-dataset) first.
 
 ```sh
-# Transformer: convert MAESTRO to REMI tokens, train, then generate
+# Transformer: convert MAESTRO to REMI tokens, then train
 python -m shared.export_transformer_data
 python -m transformer.train --data-root . --out runs/transformer --preset base
-python -m transformer.generate --ckpt runs/transformer/best.pt --out generated/transformer --n-per-composer 20 --bars 16 --guidance 3
 
 # VAE
 python -m vae.train train
@@ -91,8 +98,6 @@ python -m vae.train train
 python -m hierarchical_diffusion.data.build
 python -m hierarchical_diffusion.train --run my_run
 ```
-
-[transformer/colab_train.ipynb](transformer/colab_train.ipynb) trains the Transformer on Google Colab.
 
 ## 5. Dataset
 
@@ -108,7 +113,7 @@ unzip -q data/maestro.zip -d data
 
 ## 6. Evaluation
 
-Generated clips are compared with real MAESTRO recordings. The evaluation code is in `style_eval` on the [`style-eval` branch](https://github.com/JialeYuLeo/ECE1553-Fall2026-Group13-composer-style-piano-generation/tree/style-eval/style_eval).
+All three models are scored in the same way: their clips are compared with real MAESTRO recordings. The evaluation code is in `style_eval` on the [`style-eval` branch](https://github.com/JialeYuLeo/ECE1553-Fall2026-Group13-composer-style-piano-generation/tree/style-eval/style_eval).
 
 | Metric | Question it answers | Better |
 |---|---|---|
@@ -117,23 +122,23 @@ Generated clips are compared with real MAESTRO recordings. The evaluation code i
 | Fréchet distance | How far are the generated clips from that composer's real clips? | Lower |
 | Quality score | How closely do pitch, rhythm, loudness and structure match real music? | Higher |
 
-The hierarchical diffusion model's [80 evaluated clips](hierarchical_diffusion/results/poly) and [scores](hierarchical_diffusion/README.md#results) are in this repository.
-
 ## 7. Repository layout
 
 ```
 .
 ├── main.ipynb                 downloads MAESTRO and shows an overview
 ├── requirements.txt           packages for all three models and the evaluator
+├── samples/                   audio for this README
 ├── shared/                    dataset loading and REMI export for the Transformer
-├── transformer/               autoregressive Transformer: model, training, generation
+├── transformer/               Transformer: data, model, training, generation
+│   └── colab_train.ipynb      training and generation on Google Colab
 ├── vae/                       VAE: data, models, training, generation, evaluation
-│   └── main.ipynb             VAE notebook
-├── runs/vae/vae_v1/           trained VAE weights
+│   └── vae_main.ipynb         demo notebook
+├── runs/vae/vae_v1/           VAE: trained weights
 └── hierarchical_diffusion/    diffusion model: data, models, training, generation
     ├── main.ipynb             demo notebook
     ├── weights/               trained weights
-    └── results/poly/          evaluated clips, audio samples and scores
+    └── results/poly/          evaluated clips and scores
 ```
 
 ## 8. References
