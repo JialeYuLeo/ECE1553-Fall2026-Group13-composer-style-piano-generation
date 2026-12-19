@@ -1,4 +1,5 @@
-"""Reads the shared preprocessing output (data/processed/*.csv + remi/*.json) and serves
+"""Reads the shared preprocessing output (data/processed/*.csv + remi/*.json, or a variant
+folder from transformer/preprocess.py with the same layout) and serves
 bar-aligned training chunks with composer labels.
 
 Composer labels
@@ -60,9 +61,12 @@ def make_label_map(composers=None, use_other: bool = True) -> LabelMap:
     return LabelMap(names + (["OTHER"] if use_other else []))
 
 
-def load_split(root: Path, split: str, labels: LabelMap, holdout=None) -> pd.DataFrame:
-    """Manifest rows for one split with a `label` column; holdout/unlabelled rows removed."""
-    df = pd.read_csv(Path(root) / "data" / "processed" / f"{split}.csv", encoding="utf-8-sig")
+def load_split(root: Path, split: str, labels: LabelMap, holdout=None,
+               processed: str | Path = "data/processed") -> pd.DataFrame:
+    """Manifest rows for one split with a `label` column; holdout/unlabelled rows removed.
+    `processed` is the preprocessing output folder (relative to root): the shared
+    data/processed, or a variant from transformer/preprocess.py."""
+    df = pd.read_csv(Path(root) / processed / f"{split}.csv", encoding="utf-8-sig")
     df = df[df["remi_valid"].astype(str).str.lower().eq("true")].copy()
     hold = {normalize(h) for h in (holdout if holdout is not None else DEFAULT_HOLDOUT)}
     named = {normalize(n): i for i, n in enumerate(labels.names) if n != "OTHER"}

@@ -1,6 +1,8 @@
 """Train the composer transformer.
 
     python -m transformer.train --data-root . --out runs/tf_base --preset base
+    python -m transformer.train --data-root . --out runs/tf_base_expressive --preset base \
+        --processed-dir data/processed_expressive      # data from transformer/preprocess.py
 
 Everything needed to resume lives in --out: rerunning the same command after a Colab
 disconnect continues from the last evaluation. Outputs:
@@ -89,6 +91,9 @@ def evaluate(model, batches, device, n_styles: int) -> dict:
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     p.add_argument("--data-root", default=".", help="repo root containing data/processed")
+    p.add_argument("--processed-dir", default="data/processed",
+                   help="preprocessed data, relative to --data-root: the shared data/processed or a "
+                        "transformer/preprocess.py variant (e.g. data/processed_expressive)")
     p.add_argument("--out", required=True, help="run directory (put it on Drive in Colab)")
     p.add_argument("--preset", choices=list(PRESETS), default="base")
     p.add_argument("--d-model", type=int); p.add_argument("--n-layers", type=int)
@@ -122,13 +127,13 @@ def main(argv=None):
     device = pick_device()
 
     from miditok import REMI
-    tok_path = root / "data" / "processed" / "remi" / "tokenizer.json"
+    tok_path = root / a.processed_dir / "remi" / "tokenizer.json"
     tokenizer = REMI(params=tok_path)
     bar_id = tokenizer.vocab.get("Bar_None")
 
     labels = make_label_map(a.composers, use_other=not a.no_other)
-    train_df = load_split(root, "train", labels, a.holdout)
-    val_df = load_split(root, "validation", labels, a.holdout)
+    train_df = load_split(root, "train", labels, a.holdout, a.processed_dir)
+    val_df = load_split(root, "validation", labels, a.holdout, a.processed_dir)
     if a.max_pieces:
         train_df, val_df = train_df.head(a.max_pieces), val_df.head(a.max_pieces)
     train_s = ChunkSampler(root, train_df, a.context, bar_id, tokenizer.pad_token_id,
@@ -173,7 +178,7 @@ def main(argv=None):
         tmp.replace(path)
 
     meta = {"config": cfg.to_dict(), "labels": labels.to_dict(),
-            "tokenizer": str(tok_path.as_posix())}
+            "tokenizer": str(tok_path.as_posix()), "processed_dir": Path(a.processed_dir).as_posix()}
     if bad >= a.patience:
         print("Run already early-stopped; nothing to do.")
         return
