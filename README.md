@@ -10,7 +10,7 @@ One piece in the style of Chopin from each model, about 30 seconds long. All fil
 
 **Transformer**
 
-[transformer_chopin.mp3](samples/transformer_chopin.mp3)
+https://github.com/user-attachments/files/36579822/tf_base_expressive_chopin_g3.mp3
 
 **VAE**
 
