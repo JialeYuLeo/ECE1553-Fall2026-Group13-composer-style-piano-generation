@@ -1,6 +1,26 @@
 # Composer-conditioned piano generation
 
-Install the root `requirements.txt` and open [main.ipynb](main.ipynb) from the repository root or the `vae` folder.
+## Demo: regenerate the evaluation MIDI clips
+
+The demo loads the four saved checkpoints from `runs/vae/vae_v1/` and skips training. You can run it without downloading MAESTRO.
+
+1. From the repository root, install the dependencies and open [`vae/main.ipynb`](main.ipynb).
+
+   ```sh
+   python -m pip install -r requirements.txt
+   jupyter notebook vae/main.ipynb
+   ```
+
+2. Check these settings, then select **Run All**. If you kept the defaults, no edits are needed.
+
+   | Notebook cell | Settings |
+   |---|---|
+   | First code cell | `mode = "vae_v1"`, `run_id = None` |
+   | Section 4, generation and selection | `seed = 1553`, `output = None` |
+
+3. Open **`generated/vae_v1/`** at the repository root. Section 4 prints the absolute path next to `MIDI folder`. The folder contains `manifest.csv` and 100 MIDI clips (30 seconds each). The final cell should report 20 clips each for Bach, Beethoven, Chopin, Schubert and Other.
+
+The notebook regenerates the clips using the evaluation settings. Exact samples can vary across hardware and software versions. The paths in `manifest.csv` point to Google Drive for evaluation. To listen locally, open the MIDI files in `generated/vae_v1/`.
 
 ## Notebook
 
@@ -70,13 +90,11 @@ Load any completed run with `from vae.checkpoints import TrainedModel` and `mode
 
 [Generation](generate.py) uses only the composer and seeded sampling. The melody GRU with phrase memory samples first, using conditional top-p 0.96. The accompaniment GRU reads the complete melody and adds 0.50 to the log odds of an empty code triple. The decoder renders eight blocks and keeps 240 steps (30 seconds). Independent pedal decoding uses state logits plus 0.25 times action logits. MIDI velocity stays at 80.
 
-`runs/vae/vae_v1/` follows this layout. Use `python -m vae.train generate --run vae_v1 --count 40` for the submission or `python -m vae.train evaluate --run vae_v1` with MAESTRO. The old name `reference` still works. The individual `best.pt` files and `best.json` preserve validation results for codec step 3100, melody 2100, accompaniment 3500 and pedal 3000. Missing note training losses are null. Only the pedal retains its log and optimizer state, so a full `resume` is unavailable for this run.
+`runs/vae/vae_v1/` follows this layout. The command-line equivalent of the demo is `python -m vae.train generate --run vae_v1 --count 40 --seed 1553`. The separate `evaluate` command requires MAESTRO and additional training files. The submitted checkpoints support generation only, with best steps of 3100 for the codec, 2100 for melody, 3500 for accompaniment and 3000 for pedal.
 
 ## MIDI delivery
 
-Each call runs both priors with consecutive seeds. It generates 40 pieces per composer by default, scores the piano and solo events in memory and writes the selected 20. Generation never reads earlier candidates or selection lists. The original [shortlist](shortlist.json) is a historical record for comparisons.
-
-With the same weights, software and hardware, seed 1553 can reproduce the submission through fresh inference. Change the seed to vary the music. Use a different output name when saving a different selection over an existing run.
+Each call runs both priors with consecutive seeds. It generates 40 pieces per composer by default, scores the piano and solo events in memory and writes the selected 20. Generation never reads earlier candidates or selection lists. If the destination already contains a different selection, set `output = "vae_take2"` in Section 4 to save the new clips in `generated/vae_take2/`.
 
 The selector favors a first and last note within 0.5 seconds of the clip boundaries and at least five melody notes per 7.5-second section. It scores motif returns, rhythmic variety, repeated patterns, scales, pitch range, density and sustain overlap. If fewer than 20 pass the coverage checks, the highest-scoring remaining pieces fill the open slots. The notebook reports that count. Empty clips are excluded.
 
