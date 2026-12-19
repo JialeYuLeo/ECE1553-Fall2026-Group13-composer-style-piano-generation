@@ -6,7 +6,11 @@ ECE1553, Fall 2026, Group 13.
 
 ## Listen
 
-One 30-second piece in the style of Chopin from each model with trained weights in this repository.
+One piece in the style of Chopin from each model, about 30 seconds long. All files are in [samples](samples).
+
+**Transformer**
+
+[transformer_chopin.mp3](samples/transformer_chopin.mp3)
 
 **VAE**
 
@@ -15,8 +19,6 @@ https://github.com/user-attachments/assets/fc198bd1-c6ef-4d3b-9663-217bf4eb2760
 **Hierarchical diffusion**
 
 https://github.com/user-attachments/assets/45b51fc1-b175-4fe7-af14-2756765ba21f
-
-MP3 files: [VAE](samples/vae_chopin.mp3), [hierarchical diffusion](hierarchical_diffusion/results/poly/audio/chopin.mp3)
 
 ## Table of contents
 
@@ -133,7 +135,7 @@ All three models are scored in the same way: their clips are compared with real 
 .
 ├── main.ipynb                 downloads MAESTRO and shows an overview
 ├── requirements.txt           packages for all three models and the evaluator
-├── samples/                   audio for this README
+├── samples/                   one audio clip from each model
 ├── shared/                    dataset loading and REMI export for the Transformer
 ├── transformer/               Transformer: data, model, training, generation
 │   └── colab_train.ipynb      training and generation on Google Colab
