@@ -1,16 +1,24 @@
 # Shared data and notebooks
 pandas>=2.3.3
 notebook>=7
+matplotlib
 
 # Piano models and MIDI
 torch>=2.1
 numpy
-scipy
+scipy<1.18  # frechet-music-distance does not work with SciPy 1.18
 symusic>=0.6
 pretty_midi
 librosa>=0.10
+miditok>=3.0
+tokenizers<1  # miditok does not work with tokenizers 1.0
 
 # Voice separation
 numba
 scikit-learn==1.7.2
 threadpoolctl
+
+# Evaluation (style_eval)
+transformers>=4.45,<5
+frechet-music-distance==1.0.0
+git+https://github.com/EleutherAI/aria-utils.git
