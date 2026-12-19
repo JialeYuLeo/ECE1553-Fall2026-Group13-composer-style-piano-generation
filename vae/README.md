@@ -4,11 +4,11 @@
 
 The demo loads the four saved checkpoints from `runs/vae/vae_v1/` and skips training. You can run it without downloading MAESTRO.
 
-1. From the repository root, install the dependencies and open [`vae/main.ipynb`](main.ipynb).
+1. From the repository root, install the dependencies and open [`vae/vae_main.ipynb`](vae_main.ipynb).
 
    ```sh
    python -m pip install -r requirements.txt
-   jupyter notebook vae/main.ipynb
+   jupyter notebook vae/vae_main.ipynb
    ```
 
 2. Check these settings, then select **Run All**. If you kept the defaults, no edits are needed.
@@ -24,7 +24,7 @@ The notebook regenerates the clips using the evaluation settings. Exact samples 
 
 ## Notebook
 
-Set `mode` in [main.ipynb](main.ipynb) and use **Run All**.
+Set `mode` in [vae_main.ipynb](vae_main.ipynb) and use **Run All**.
 
 | Mode | What happens |
 |---|---|
